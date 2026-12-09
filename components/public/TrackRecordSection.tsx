@@ -177,17 +177,17 @@ export function TrackRecordSection({ highlights }: TrackRecordSectionProps) {
       {/* Standardized Section Header */}
       <div className="max-w-6xl mx-auto px-6 lg:px-12 relative z-10">
         <div className="mb-4">
-          <span className="apple-liquid-glass rounded-full inline-flex px-3.5 py-1 text-[11px] font-body font-medium uppercase tracking-wider text-blue-300">
+          <span className="apple-liquid-glass rounded-full inline-flex px-3.5 py-1 type-caption font-body font-medium uppercase tracking-wider text-blue-300">
             Track Record
           </span>
         </div>
 
         <div className="mb-8 max-w-2xl">
-          <h2 className="text-2xl md:text-3xl font-heading font-semibold tracking-tight leading-tight text-white">
+          <h2 className="type-heading font-heading font-semibold tracking-tight leading-tight text-white">
             Perjalanan &amp; Pengalaman
           </h2>
 
-          <p className="mt-2.5 max-w-[60ch] text-xs sm:text-sm font-body leading-relaxed text-white/70 text-justify md:text-left">
+          <p className="mt-2.5 max-w-[60ch] type-body font-body leading-relaxed text-white/70 text-justify md:text-left">
             Ringkasan riwayat pendidikan, pencapaian, serta pengalaman
             organisasi.
           </p>
@@ -299,7 +299,7 @@ export function TrackRecordSection({ highlights }: TrackRecordSectionProps) {
                         {categoryConfig[cat].icon}
                       </div>
                       {/* Standardized Card Heading (H3) */}
-                      <h3 className="text-base sm:text-lg font-heading font-semibold text-white tracking-tight leading-snug truncate">
+                      <h3 className="type-subheading font-heading font-semibold text-white tracking-tight leading-snug truncate">
                         {categoryConfig[cat].title}
                       </h3>
                     </div>
@@ -315,13 +315,13 @@ export function TrackRecordSection({ highlights }: TrackRecordSectionProps) {
                         <div key={item.id} className="flex flex-col">
                           {item.period && (
                             <span
-                              className={`text-[11px] font-body font-medium uppercase tracking-wider mb-0.5 ${categoryConfig[cat].text}`}
+                              className={`type-caption font-body font-medium uppercase tracking-wider mb-0.5 ${categoryConfig[cat].text}`}
                             >
                               {item.period}
                             </span>
                           )}
                           {/* Standardized Item Title (H4) */}
-                          <h4 className="text-xs sm:text-sm font-heading font-semibold text-white leading-snug line-clamp-1">
+                          <h4 className="type-body font-heading font-semibold text-white leading-snug line-clamp-1">
                             {item.title}
                           </h4>
                         </div>
@@ -403,7 +403,7 @@ export function TrackRecordSection({ highlights }: TrackRecordSectionProps) {
                 >
                   {categoryConfig[expandedCategory].icon}
                 </div>
-                <h2 className="text-2xl md:text-3xl font-heading font-semibold text-white tracking-tight leading-tight">
+                <h2 className="type-heading font-heading font-semibold text-white tracking-tight leading-tight">
                   {categoryConfig[expandedCategory].title}
                 </h2>
               </div>
@@ -432,16 +432,16 @@ export function TrackRecordSection({ highlights }: TrackRecordSectionProps) {
                     <div className="flex-1">
                       {item.period && (
                         <p
-                          className={`text-[11px] font-body font-medium uppercase tracking-wider mb-1 ${categoryConfig[expandedCategory].text}`}
+                          className={`type-caption font-body font-medium uppercase tracking-wider mb-1 ${categoryConfig[expandedCategory].text}`}
                         >
                           {item.period}
                         </p>
                       )}
-                      <h3 className="text-base sm:text-lg font-heading font-semibold text-white leading-snug mb-1.5">
+                      <h3 className="type-subheading font-heading font-semibold text-white leading-snug mb-1.5">
                         {item.title}
                       </h3>
                       {item.description && (
-                        <p className="text-xs sm:text-sm leading-relaxed font-body text-white/70">
+                        <p className="type-body leading-relaxed font-body text-white/70">
                           {item.description}
                         </p>
                       )}

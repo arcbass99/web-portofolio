@@ -74,17 +74,17 @@ export default function NotFound() {
           href="/"
           className={`apple-liquid-glass flex items-center gap-2.5 rounded-full px-3.5 py-1.5 transition-transform hover:scale-105 ${focusRing}`}
         >
-          <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white text-black font-heading font-semibold text-xs">
+          <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white text-black font-heading font-semibold type-body-sm">
             N
           </span>
-          <span className="font-heading font-semibold text-xs sm:text-sm text-white tracking-tight">
+          <span className="font-heading font-semibold type-body text-white tracking-tight">
             I&apos;m Nafis
           </span>
         </Link>
 
         <div className="apple-liquid-glass rounded-full px-3.5 py-1.5 flex items-center gap-2">
           <span className="h-2 w-2 rounded-full bg-rose-400 animate-pulse" />
-          <span className="text-[11px] font-body font-medium text-white/80 uppercase tracking-wider">
+          <span className="type-caption font-body font-medium text-white/80 uppercase tracking-wider">
             Error 404
           </span>
         </div>
@@ -97,7 +97,7 @@ export default function NotFound() {
           initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.45 }}
-          className="apple-liquid-glass mb-4 inline-flex items-center gap-2 rounded-full px-3.5 py-1 text-[11px] font-body font-medium tracking-wider text-blue-300 uppercase"
+          className="apple-liquid-glass mb-4 inline-flex items-center gap-2 rounded-full px-3.5 py-1 type-caption font-body font-medium tracking-wider text-blue-300 uppercase"
         >
           <Sparkles size={13} className="text-blue-400" />
           <span>Halaman Tidak Ditemukan</span>
@@ -123,10 +123,10 @@ export default function NotFound() {
           transition={{ duration: 0.5, delay: 0.16 }}
           className="max-w-lg mx-auto mt-3"
         >
-          <h2 className="text-2xl md:text-3xl font-heading font-semibold tracking-tight leading-tight text-white">
+          <h2 className="type-heading font-heading font-semibold tracking-tight leading-tight text-white">
             Halaman Tidak Ditemukan
           </h2>
-          <p className="mt-2.5 text-xs sm:text-sm font-body text-white/70 leading-relaxed">
+          <p className="mt-2.5 type-body font-body text-white/70 leading-relaxed">
             Halaman yang Anda tuju mungkin telah dipindahkan, dihapus, atau
             belum tersedia. Silakan pilih pintasan di bawah untuk kembali.
           </p>
@@ -162,11 +162,11 @@ export default function NotFound() {
                     />
                   </div>
                   {/* Standardized Card Heading (H3) */}
-                  <h3 className="font-heading font-semibold text-base sm:text-lg text-white tracking-tight leading-snug group-hover:text-blue-200 transition-colors">
+                  <h3 className="font-heading font-semibold type-subheading text-white tracking-tight leading-snug group-hover:text-blue-200 transition-colors">
                     {link.title}
                   </h3>
                   {/* Standardized Caption / Description */}
-                  <p className="mt-1.5 text-xs font-body text-white/60 leading-relaxed">
+                  <p className="mt-1.5 type-body-sm font-body text-white/60 leading-relaxed">
                     {link.desc}
                   </p>
                 </div>
@@ -195,7 +195,7 @@ export default function NotFound() {
 
       {/* Footer */}
       <footer className="relative z-10 w-full py-5 text-center border-t border-white/10">
-        <p className="text-xs font-body text-white/50 leading-relaxed">
+        <p className="type-body-sm font-body text-white/50 leading-relaxed">
           &copy; {new Date().getFullYear()} I&apos;m Nafis. Dibuat dengan presisi.
         </p>
       </footer>

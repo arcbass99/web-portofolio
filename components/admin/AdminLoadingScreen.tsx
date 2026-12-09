@@ -11,10 +11,10 @@ export function AdminLoadingScreen() {
       aria-label="Menyiapkan console admin"
     >
       <Loader2 className="animate-spin text-blue-400 mb-3" size={28} aria-hidden="true" />
-      <p className="text-[11px] font-medium uppercase tracking-wider text-blue-300">
+      <p className="type-caption font-medium uppercase tracking-wider text-blue-300">
         Menyiapkan Console
       </p>
-      <p className="mt-1.5 max-w-xs text-xs leading-relaxed text-white/50">
+      <p className="mt-1.5 max-w-xs type-body-sm leading-relaxed text-white/50">
         Memuat sesi dan data dashboard admin Nafis.
       </p>
     </div>

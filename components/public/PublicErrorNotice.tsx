@@ -12,7 +12,7 @@ export function PublicErrorNotice({ error }: PublicErrorNoticeProps) {
       <div
         role="status"
         aria-live="polite"
-        className="solid-frost rounded-xl border border-amber-500/25 bg-[#141619] p-3.5 text-xs sm:text-sm font-medium leading-relaxed text-amber-200/90 font-body shadow-lg"
+        className="solid-frost rounded-xl border border-amber-500/25 bg-[#141619] p-3.5 type-body font-medium leading-relaxed text-amber-200/90 font-body shadow-lg"
       >
         Beberapa data belum berhasil dimuat. Halaman tetap ditampilkan dengan
         fallback sementara. Detail: {error}

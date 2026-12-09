@@ -78,7 +78,7 @@ export function GalleryCard({
         })() : (
           <div className="flex h-full flex-col items-center justify-center bg-slate-800/50 px-4 text-center text-slate-400">
             <ArrowUpRight size={22} className="mb-2 opacity-60" />
-            <p className="text-xs font-body font-medium">
+            <p className="type-body-sm font-body font-medium">
               Media belum tersedia
             </p>
           </div>
@@ -87,7 +87,7 @@ export function GalleryCard({
         <div className="absolute inset-0 bg-black/0 transition-colors duration-300 group-hover:bg-black/20" />
 
         {showFeaturedBadge && item.is_featured && (
-          <div className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full border border-amber-300/30 bg-black/75 px-2.5 py-0.5 text-[10px] font-body font-medium text-amber-200">
+          <div className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full border border-amber-300/30 bg-black/75 px-2.5 py-0.5 type-micro font-body font-medium text-amber-200">
             <span className="h-1.5 w-1.5 rounded-full bg-amber-300" />
             <span>Pilihan</span>
           </div>
@@ -105,21 +105,21 @@ export function GalleryCard({
       {/* Text & footer */}
       <div className="relative z-0 flex flex-1 flex-col justify-between gap-3 px-1 pb-0.5">
         <div className="flex flex-col gap-2">
-          <span className="inline-flex max-w-full rounded-full border px-2.5 py-0.5 text-[11px] font-body font-medium uppercase tracking-wider border-white/10 bg-white/5 text-blue-300 w-fit">
+          <span className="inline-flex max-w-full rounded-full border px-2.5 py-0.5 type-caption font-body font-medium uppercase tracking-wider border-white/10 bg-white/5 text-blue-300 w-fit">
             <span className="truncate">{item.tags || "Galeri"}</span>
           </span>
 
-          <h3 className="text-base sm:text-lg font-heading font-semibold leading-snug tracking-tight text-white line-clamp-1 transition-colors duration-300 group-hover:text-blue-200">
+          <h3 className="type-subheading font-heading font-semibold leading-snug tracking-tight text-white line-clamp-1 transition-colors duration-300 group-hover:text-blue-200">
             {item.title || "Tanpa Judul"}
           </h3>
 
-          <p className="text-xs sm:text-sm font-body leading-relaxed text-white/70 line-clamp-2 text-justify">
+          <p className="type-body font-body leading-relaxed text-white/70 line-clamp-2 text-justify">
             {item.description || "Belum ada deskripsi."}
           </p>
         </div>
 
         <div className="flex items-center justify-between pt-1 border-t border-white/5">
-          <span className="text-[11px] font-body text-white/40 group-hover:text-white/65 transition-colors">
+          <span className="type-caption font-body text-white/40 group-hover:text-white/65 transition-colors">
             Ketuk untuk detail
           </span>
           <ClapButton

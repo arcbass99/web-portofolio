@@ -227,13 +227,13 @@ export function GalleryArchiveClient({
             <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
               <Link
                 href="/"
-                className={`apple-liquid-glass inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-body font-medium text-white/85 hover:text-white transition-transform hover:-translate-x-0.5 ${focusRing}`}
+                className={`apple-liquid-glass inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 type-body-sm font-body font-medium text-white/85 hover:text-white transition-transform hover:-translate-x-0.5 ${focusRing}`}
               >
                 <ArrowLeft size={14} />
                 <span>Kembali ke Beranda</span>
               </Link>
 
-              <span className="apple-liquid-glass rounded-full inline-flex items-center px-3.5 py-1 text-[11px] font-body font-medium uppercase tracking-wider text-blue-300">
+              <span className="apple-liquid-glass rounded-full inline-flex items-center px-3.5 py-1 type-caption font-body font-medium uppercase tracking-wider text-blue-300">
                 <span>Works &amp; Moments</span>
               </span>
             </div>
@@ -241,20 +241,20 @@ export function GalleryArchiveClient({
             {/* Header */}
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
               <div>
-                <h1 className="text-3xl md:text-4xl font-heading font-semibold tracking-tight leading-tight text-white">
+                <h1 className="type-page-title font-heading font-semibold tracking-tight leading-tight text-white">
                   Galeri Lengkap
                 </h1>
-                <p className="mt-2.5 max-w-[60ch] text-xs sm:text-sm font-body leading-relaxed text-white/70">
+                <p className="mt-2.5 max-w-[60ch] type-body font-body leading-relaxed text-white/70">
                   Arsip karya, proyek, dan dokumentasi kegiatan. Gunakan filter
                   atau pencarian untuk menemukan item lebih cepat.
                 </p>
               </div>
 
               <div className="flex items-baseline gap-2 shrink-0">
-                <span className="text-2xl md:text-3xl font-heading font-semibold text-white/30">
+                <span className="type-heading font-heading font-semibold text-white/30">
                   {String(filteredItems.length).padStart(2, "0")}
                 </span>
-                <span className="text-xs font-body text-white/50">
+                <span className="type-body-sm font-body text-white/50">
                   {hasActiveFilter ? `dari ${items.length} item` : "total item"}
                 </span>
               </div>
@@ -272,7 +272,7 @@ export function GalleryArchiveClient({
                         setMediaFilter("all");
                         setVisibleLimit(PAGE_BATCH_SIZE);
                       }}
-                      className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-body font-medium transition-colors cursor-pointer ${focusRing} ${
+                      className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 type-body-sm font-body font-medium transition-colors cursor-pointer ${focusRing} ${
                         mediaFilter === "all"
                           ? "bg-white text-black font-semibold shadow-sm"
                           : "border border-white/10 bg-white/5 text-white/70 hover:text-white hover:bg-white/10"
@@ -289,7 +289,7 @@ export function GalleryArchiveClient({
                         setVisibleLimit(PAGE_BATCH_SIZE);
                         notifySifan({ kind: "filter", label: "Gambar" });
                       }}
-                      className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-body font-medium transition-colors cursor-pointer ${focusRing} ${
+                      className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 type-body-sm font-body font-medium transition-colors cursor-pointer ${focusRing} ${
                         mediaFilter === "image"
                           ? "bg-white text-black font-semibold shadow-sm"
                           : "border border-white/10 bg-white/5 text-white/70 hover:text-white hover:bg-white/10"
@@ -307,7 +307,7 @@ export function GalleryArchiveClient({
                           setVisibleLimit(PAGE_BATCH_SIZE);
                           notifySifan({ kind: "filter", label: "Video" });
                         }}
-                        className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-body font-medium transition-colors cursor-pointer ${focusRing} ${
+                        className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 type-body-sm font-body font-medium transition-colors cursor-pointer ${focusRing} ${
                           mediaFilter === "video"
                             ? "bg-white text-black font-semibold shadow-sm"
                             : "border border-white/10 bg-white/5 text-white/70 hover:text-white hover:bg-white/10"
@@ -334,7 +334,7 @@ export function GalleryArchiveClient({
                       }}
                       placeholder="Cari judul, deskripsi, tag..."
                       aria-label="Cari item galeri"
-                      className="w-full rounded-full border border-white/15 bg-[#0b0d0e] pl-8 pr-3 py-1.5 text-xs font-body text-white placeholder:text-white/40 outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-400/20 transition-all"
+                      className="w-full rounded-full border border-white/15 bg-[#0b0d0e] pl-8 pr-3 py-1.5 type-body-sm font-body text-white placeholder:text-white/40 outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-400/20 transition-all"
                     />
                   </div>
                 </div>
@@ -348,7 +348,7 @@ export function GalleryArchiveClient({
                         setSelectedTag(null);
                         setVisibleLimit(PAGE_BATCH_SIZE);
                       }}
-                      className={`rounded-full px-2.5 py-1 text-[11px] font-body font-medium transition-colors cursor-pointer ${focusRing} ${
+                      className={`rounded-full px-2.5 py-1 type-caption font-body font-medium transition-colors cursor-pointer ${focusRing} ${
                         selectedTag === null
                           ? "bg-blue-500/25 border border-blue-400/40 text-blue-200"
                           : "border border-white/10 bg-white/5 text-white/60 hover:text-white"
@@ -372,7 +372,7 @@ export function GalleryArchiveClient({
                               notifySifan({ kind: "filter", label: `tag ${nextTag}` });
                             }
                           }}
-                          className={`rounded-full px-2.5 py-1 text-[11px] font-body font-medium transition-colors cursor-pointer ${focusRing} ${
+                          className={`rounded-full px-2.5 py-1 type-caption font-body font-medium transition-colors cursor-pointer ${focusRing} ${
                             active
                               ? "bg-blue-500/25 border border-blue-400/40 text-blue-200"
                               : "border border-white/10 bg-white/5 text-white/60 hover:text-white"
@@ -387,7 +387,7 @@ export function GalleryArchiveClient({
                       <button
                         type="button"
                         onClick={resetFilters}
-                        className="ml-auto inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-body text-rose-300 hover:bg-rose-500/10 transition-colors cursor-pointer"
+                        className="ml-auto inline-flex items-center gap-1 rounded-full px-2.5 py-1 type-caption font-body text-rose-300 hover:bg-rose-500/10 transition-colors cursor-pointer"
                       >
                         <X size={11} />
                         <span>Reset</span>
@@ -423,7 +423,7 @@ export function GalleryArchiveClient({
                       onClick={() =>
                         setVisibleLimit((prev) => prev + PAGE_BATCH_SIZE)
                       }
-                      className={`apple-liquid-glass rounded-full px-6 py-2.5 text-xs sm:text-sm font-body font-medium text-white hover:bg-white/15 transition-all cursor-pointer ${focusRing}`}
+                      className={`apple-liquid-glass rounded-full px-6 py-2.5 type-body font-body font-medium text-white hover:bg-white/15 transition-all cursor-pointer ${focusRing}`}
                     >
                       Muat Lebih Banyak ({filteredItems.length - visibleLimit}{" "}
                       tersisa)
@@ -433,12 +433,12 @@ export function GalleryArchiveClient({
               </>
             ) : (
               <div className="solid-frost rounded-[1.6rem] border border-white/10 bg-[#141619] p-8 md:p-12 text-center">
-                <h2 className="text-base sm:text-lg font-heading font-semibold text-white">
+                <h2 className="type-subheading font-heading font-semibold text-white">
                   {items.length === 0
                     ? "Galeri sedang disiapkan."
                     : "Tidak ada item yang cocok dengan filter."}
                 </h2>
-                <p className="mt-2 text-xs sm:text-sm font-body text-white/65">
+                <p className="mt-2 type-body font-body text-white/65">
                   {items.length === 0
                     ? "Konten karya dan dokumentasi kegiatan akan muncul setelah ditambahkan di console admin."
                     : "Coba ubah kata kunci pencarian atau pilih tag lain."}
@@ -447,7 +447,7 @@ export function GalleryArchiveClient({
                   <button
                     type="button"
                     onClick={resetFilters}
-                    className={`mt-4 rounded-full border border-white/15 bg-white/10 px-4 py-2 text-xs font-body font-medium text-white hover:bg-white/20 transition-colors cursor-pointer ${focusRing}`}
+                    className={`mt-4 rounded-full border border-white/15 bg-white/10 px-4 py-2 type-body-sm font-body font-medium text-white hover:bg-white/20 transition-colors cursor-pointer ${focusRing}`}
                   >
                     Tampilkan Semua Item
                   </button>

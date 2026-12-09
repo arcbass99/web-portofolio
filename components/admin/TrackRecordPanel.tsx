@@ -10,6 +10,7 @@ import type {
   ProfileHighlightCategory,
 } from "../../types/content";
 import { GoogleCtaButton } from "../ui/GoogleCtaButton";
+import { DragHandle, SortableGrid, SortableItem } from "./SortableList";
 
 type TrackRecordPanelProps = {
   editingHighlightId: number | null;
@@ -31,6 +32,11 @@ type TrackRecordPanelProps = {
   onCancelEdit: () => void;
   onDeleteHighlight: (highlight: ProfileHighlight) => void;
   onEditHighlight: (highlight: ProfileHighlight) => void;
+  onReorderHighlights: (
+    category: ProfileHighlightCategory,
+    activeId: number,
+    overId: number,
+  ) => void;
   onSaveHighlight: () => void;
 };
 
@@ -81,6 +87,7 @@ export function TrackRecordPanel({
   onCancelEdit,
   onDeleteHighlight,
   onEditHighlight,
+  onReorderHighlights,
   onSaveHighlight,
 }: TrackRecordPanelProps) {
   const [filterCategory, setFilterCategory] = useState<
@@ -106,10 +113,10 @@ export function TrackRecordPanel({
     <div className="animate-in fade-in slide-in-from-bottom-2 duration-300">
       <div className="mb-3 flex flex-col sm:flex-row sm:items-end justify-between gap-2">
         <div>
-          <h1 className="text-2xl md:text-3xl font-heading font-semibold text-white tracking-tight leading-tight">
+          <h1 className="type-heading font-heading font-semibold text-white tracking-tight leading-tight">
             Track Record
           </h1>
-          <p className="text-white/70 text-xs sm:text-sm font-body leading-relaxed">
+          <p className="text-white/70 type-body font-body leading-relaxed">
             Kelola riwayat pendidikan, pencapaian, kepemimpinan, dan keahlian
             inti.
           </p>
@@ -120,7 +127,7 @@ export function TrackRecordPanel({
           <button
             type="button"
             onClick={() => setFilterCategory("all")}
-            className={`rounded-full px-3 py-1 text-xs font-medium transition-colors cursor-pointer ${
+            className={`rounded-full px-3 py-1 type-body-sm font-medium transition-colors cursor-pointer ${
               filterCategory === "all"
                 ? "bg-white text-black font-semibold"
                 : "bg-white/5 text-white/60 hover:bg-white/10 hover:text-white"
@@ -135,7 +142,7 @@ export function TrackRecordPanel({
                 type="button"
                 key={cat}
                 onClick={() => setFilterCategory(cat)}
-                className={`rounded-full px-3 py-1 text-xs font-medium transition-colors cursor-pointer ${
+                className={`rounded-full px-3 py-1 type-body-sm font-medium transition-colors cursor-pointer ${
                   filterCategory === cat
                     ? "bg-white text-black font-semibold"
                     : "bg-white/5 text-white/60 hover:bg-white/10 hover:text-white"
@@ -152,13 +159,13 @@ export function TrackRecordPanel({
         {/* Left: Compact Sticky Form */}
         <div className="solid-frost border border-white/12 bg-[#141619] shadow-xl p-4 rounded-2xl space-y-3 xl:sticky xl:top-16">
           <div className="flex items-center justify-between">
-            <h3 className="font-semibold text-[11px] uppercase tracking-wider text-blue-400 font-body">
+            <h3 className="font-semibold type-caption uppercase tracking-wider text-blue-400 font-body">
               {editingHighlightId !== null
                 ? "Edit Track Record"
                 : "Tambah Track Record"}
             </h3>
             {editingHighlightId !== null && (
-              <span className="rounded-full bg-blue-500/15 px-2.5 py-0.5 text-[10px] font-medium text-blue-300">
+              <span className="rounded-full bg-blue-500/15 px-2.5 py-0.5 type-micro font-medium text-blue-300">
                 Mode Edit
               </span>
             )}
@@ -169,7 +176,7 @@ export function TrackRecordPanel({
             <div>
               <label
                 htmlFor="highlightCategory"
-                className="text-[11px] font-medium uppercase tracking-wider text-blue-400 mb-1 block font-body"
+                className="type-caption font-medium uppercase tracking-wider text-blue-400 mb-1 block font-body"
               >
                 Kategori
               </label>
@@ -182,7 +189,7 @@ export function TrackRecordPanel({
                 }
                 aria-label="Pilih kategori track record"
                 title="Pilih kategori track record"
-                className="w-full bg-[#0b0d0e] border border-white/15 text-white px-3 py-2 rounded-xl text-xs sm:text-sm outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-400/20 disabled:cursor-not-allowed disabled:opacity-60 transition-all"
+                className="w-full bg-[#0b0d0e] border border-white/15 text-white px-3 py-2 rounded-xl type-body outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-400/20 disabled:cursor-not-allowed disabled:opacity-60 transition-all"
               >
                 {categoryOrder.map((category) => (
                   <option key={category} value={category}>
@@ -195,7 +202,7 @@ export function TrackRecordPanel({
             <div>
               <label
                 htmlFor="highlightSortOrder"
-                className="text-[11px] font-medium uppercase tracking-wider text-blue-400 mb-1 block font-body"
+                className="type-caption font-medium uppercase tracking-wider text-blue-400 mb-1 block font-body"
               >
                 Urutan
               </label>
@@ -207,7 +214,7 @@ export function TrackRecordPanel({
                 disabled={saving}
                 onChange={(event) => setHSortOrder(event.target.value)}
                 placeholder="10"
-                className="w-full bg-[#0b0d0e] border border-white/15 text-white px-3 py-2 rounded-xl text-xs sm:text-sm outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-400/20 disabled:cursor-not-allowed disabled:opacity-60 transition-all"
+                className="w-full bg-[#0b0d0e] border border-white/15 text-white px-3 py-2 rounded-xl type-body outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-400/20 disabled:cursor-not-allowed disabled:opacity-60 transition-all"
               />
             </div>
           </div>
@@ -216,7 +223,7 @@ export function TrackRecordPanel({
           <div>
             <label
               htmlFor="highlightTitle"
-              className="text-[11px] font-medium uppercase tracking-wider text-blue-400 mb-1 block font-body"
+              className="type-caption font-medium uppercase tracking-wider text-blue-400 mb-1 block font-body"
             >
               {isSkill ? "Nama Keahlian" : "Judul"}
             </label>
@@ -226,7 +233,7 @@ export function TrackRecordPanel({
               disabled={saving}
               onChange={(event) => setHTitle(event.target.value)}
               placeholder={isSkill ? "Analytical Thinking" : "Judul item"}
-              className="w-full bg-[#0b0d0e] border border-white/15 text-white px-3 py-2 rounded-xl text-xs sm:text-sm outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-400/20 disabled:cursor-not-allowed disabled:opacity-60 transition-all"
+              className="w-full bg-[#0b0d0e] border border-white/15 text-white px-3 py-2 rounded-xl type-body outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-400/20 disabled:cursor-not-allowed disabled:opacity-60 transition-all"
             />
           </div>
 
@@ -236,7 +243,7 @@ export function TrackRecordPanel({
               <div>
                 <label
                   htmlFor="highlightPeriod"
-                  className="text-[11px] font-medium uppercase tracking-wider text-blue-400 mb-1 block font-body"
+                  className="type-caption font-medium uppercase tracking-wider text-blue-400 mb-1 block font-body"
                 >
                   Periode / Tahun
                 </label>
@@ -246,14 +253,14 @@ export function TrackRecordPanel({
                   disabled={saving}
                   onChange={(event) => setHPeriod(event.target.value)}
                   placeholder="2024-2026"
-                  className="w-full bg-[#0b0d0e] border border-white/15 text-white px-3 py-2 rounded-xl text-xs sm:text-sm outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-400/20 disabled:cursor-not-allowed disabled:opacity-60 transition-all"
+                  className="w-full bg-[#0b0d0e] border border-white/15 text-white px-3 py-2 rounded-xl type-body outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-400/20 disabled:cursor-not-allowed disabled:opacity-60 transition-all"
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="highlightImage"
-                  className="text-[11px] font-medium uppercase tracking-wider text-blue-400 mb-1 block font-body"
+                  className="type-caption font-medium uppercase tracking-wider text-blue-400 mb-1 block font-body"
                 >
                   ID Drive Foto
                 </label>
@@ -264,7 +271,7 @@ export function TrackRecordPanel({
                     disabled={saving}
                     onChange={(event) => setHImageUrl(event.target.value)}
                     placeholder="Opsional"
-                    className="w-full bg-[#0b0d0e] border border-white/15 text-white px-3 py-2 rounded-xl text-xs sm:text-sm outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-400/20 disabled:cursor-not-allowed disabled:opacity-60 transition-all"
+                    className="w-full bg-[#0b0d0e] border border-white/15 text-white px-3 py-2 rounded-xl type-body outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-400/20 disabled:cursor-not-allowed disabled:opacity-60 transition-all"
                   />
                   {imagePreviewUrl && (
                     <div
@@ -288,7 +295,7 @@ export function TrackRecordPanel({
             <div>
               <label
                 htmlFor="highlightDescription"
-                className="text-[11px] font-medium uppercase tracking-wider text-blue-400 mb-1 block font-body"
+                className="type-caption font-medium uppercase tracking-wider text-blue-400 mb-1 block font-body"
               >
                 Deskripsi
               </label>
@@ -299,7 +306,7 @@ export function TrackRecordPanel({
                 rows={2}
                 onChange={(event) => setHDescription(event.target.value)}
                 placeholder="Deskripsi singkat..."
-                className="w-full bg-[#0b0d0e] border border-white/15 text-white px-3 py-2 rounded-xl text-xs sm:text-sm outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-400/20 resize-none transition-all leading-relaxed"
+                className="w-full bg-[#0b0d0e] border border-white/15 text-white px-3 py-2 rounded-xl type-body outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-400/20 resize-none transition-all leading-relaxed"
               />
             </div>
           )}
@@ -327,7 +334,7 @@ export function TrackRecordPanel({
                 type="button"
                 onClick={onCancelEdit}
                 disabled={saving}
-                className={`bg-white/10 text-white hover:bg-white/15 px-4 py-2.5 rounded-full font-medium text-xs border border-white/10 disabled:opacity-50 transition-colors ${focusRing}`}
+                className={`bg-white/10 text-white hover:bg-white/15 px-4 py-2.5 rounded-full font-medium type-body-sm border border-white/10 disabled:opacity-50 transition-colors ${focusRing}`}
               >
                 Batal
               </button>
@@ -339,10 +346,10 @@ export function TrackRecordPanel({
         <div className="space-y-4">
           {highlights.length === 0 && (
             <div className="rounded-2xl border border-dashed border-white/15 bg-[#141619]/50 p-6 text-center">
-              <p className="text-xs sm:text-sm font-heading font-semibold text-white/80">
+              <p className="type-body font-heading font-semibold text-white/80">
                 Belum ada track record.
               </p>
-              <p className="mt-1 text-xs font-body text-white/50">
+              <p className="mt-1 type-body-sm font-body text-white/50">
                 Tambahkan data pendidikan, prestasi, kepemimpinan, atau skill.
               </p>
             </div>
@@ -351,123 +358,170 @@ export function TrackRecordPanel({
           {groupedHighlights.map(({ category, label, items }) => (
             <section key={category} className="space-y-2">
               <div className="flex items-center justify-between">
-                <h2 className="text-[11px] font-semibold uppercase tracking-wider text-white/60 font-body">
+                <h2 className="type-caption font-semibold uppercase tracking-wider text-white/60 font-body">
                   {label} ({items.length})
                 </h2>
               </div>
 
               {items.length === 0 ? (
                 <div className="rounded-xl border border-dashed border-white/12 bg-[#141619]/40 px-3.5 py-2.5">
-                  <p className="text-xs font-body text-white/40">
+                  <p className="type-body-sm font-body text-white/40">
                     Belum ada data untuk kategori ini.
                   </p>
                 </div>
               ) : category === "skill" ? (
                 /* Compact Chip Grid for Skills */
-                <div className="flex flex-wrap gap-2">
+                <SortableGrid
+                  id="admin-track-record-skill-dnd"
+                  items={items.map((item) => item.id)}
+                  disabled={saving}
+                  onReorder={(activeId, overId) =>
+                    onReorderHighlights(category, activeId, overId)
+                  }
+                  className="flex flex-wrap gap-2"
+                >
                   {items.map((highlight) => (
-                    <div
+                    <SortableItem
                       key={highlight.id}
-                      className="solid-frost inline-flex items-center gap-2 rounded-full border border-white/12 bg-[#141619] pl-3.5 pr-2 py-1.5 shadow-sm hover:border-white/25 transition-colors"
+                      id={highlight.id}
+                      disabled={saving}
+                      className="solid-frost inline-flex items-center gap-1.5 rounded-full border border-white/12 bg-[#141619] pl-2 pr-2 py-1.5 shadow-sm hover:border-white/25 transition-colors"
                     >
-                      <span className="text-[10px] font-medium text-blue-300">
-                        #{highlight.sort_order ?? 100}
-                      </span>
-                      <span className="text-xs sm:text-sm font-heading font-semibold text-white">
-                        {highlight.title || "Untitled"}
-                      </span>
-                      <div className="flex items-center gap-0.5 ml-1 border-l border-white/10 pl-1.5">
-                        <button
-                          type="button"
-                          onClick={() => onEditHighlight(highlight)}
-                          className={`rounded-full text-white/50 hover:text-blue-300 p-1 transition-colors ${focusRing}`}
-                          aria-label={`Edit ${highlight.title || "keahlian"}`}
-                        >
-                          <Pencil size={12} />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => onDeleteHighlight(highlight)}
-                          className={`rounded-full text-white/50 hover:text-red-400 p-1 transition-colors ${focusRing}`}
-                          aria-label={`Hapus ${highlight.title || "keahlian"}`}
-                        >
-                          <Trash2 size={12} />
-                        </button>
-                      </div>
-                    </div>
+                      {({ dragHandleProps }) => (
+                        <>
+                          <DragHandle
+                            dragHandleProps={dragHandleProps}
+                            disabled={saving || items.length < 2}
+                            label={`Ubah urutan ${highlight.title || "keahlian"}`}
+                            focusRing={focusRing}
+                            size="sm"
+                          />
+                          <span className="type-micro font-medium text-blue-300">
+                            #{highlight.sort_order ?? 100}
+                          </span>
+                          <span className="type-body font-heading font-semibold text-white">
+                            {highlight.title || "Untitled"}
+                          </span>
+                          <div className="flex items-center gap-0.5 ml-1 border-l border-white/10 pl-1.5">
+                            <button
+                              type="button"
+                              disabled={saving}
+                              onClick={() => onEditHighlight(highlight)}
+                              className={`rounded-full text-white/50 hover:text-blue-300 p-1 transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${focusRing}`}
+                              aria-label={`Edit ${highlight.title || "keahlian"}`}
+                            >
+                              <Pencil size={12} />
+                            </button>
+                            <button
+                              type="button"
+                              disabled={saving}
+                              onClick={() => onDeleteHighlight(highlight)}
+                              className={`rounded-full text-white/50 hover:text-red-400 p-1 transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${focusRing}`}
+                              aria-label={`Hapus ${highlight.title || "keahlian"}`}
+                            >
+                              <Trash2 size={12} />
+                            </button>
+                          </div>
+                        </>
+                      )}
+                    </SortableItem>
                   ))}
-                </div>
+                </SortableGrid>
               ) : (
                 /* Compact Cards Grid for Education / Achievement / Leadership */
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                <SortableGrid
+                  id={`admin-track-record-${category}-dnd`}
+                  items={items.map((item) => item.id)}
+                  disabled={saving}
+                  onReorder={(activeId, overId) =>
+                    onReorderHighlights(category, activeId, overId)
+                  }
+                  className="grid grid-cols-1 md:grid-cols-2 gap-2.5"
+                >
                   {items.map((highlight) => (
-                    <article
+                    <SortableItem
                       key={highlight.id}
-                      className="solid-frost border border-white/10 bg-[#141619] p-3 rounded-xl flex items-center justify-between gap-2.5 shadow-md hover:border-white/20 transition-colors"
+                      as="article"
+                      id={highlight.id}
+                      disabled={saving}
+                      className="solid-frost border border-white/10 bg-[#141619] p-3 rounded-xl flex items-center justify-between gap-2 shadow-md hover:border-white/20 transition-colors"
                     >
-                      <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                        {highlight.image_url ? (
-                          <div className="h-9 w-9 shrink-0 overflow-hidden rounded-lg bg-black/40 border border-white/10">
-                            <img
-                              src={formatMediaUrl(highlight.image_url, 128)}
-                              alt={highlight.title || "Track record image"}
-                              className="h-full w-full object-cover"
+                      {({ dragHandleProps }) => (
+                        <>
+                          <div className="flex items-center gap-2 min-w-0 flex-1">
+                            <DragHandle
+                              dragHandleProps={dragHandleProps}
+                              disabled={saving || items.length < 2}
+                              label={`Ubah urutan ${highlight.title || "track record"}`}
+                              focusRing={focusRing}
                             />
-                          </div>
-                        ) : (
-                          <div className="h-9 w-9 shrink-0 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center text-[10px] font-semibold uppercase text-white/50">
-                            #{highlight.sort_order ?? 100}
-                          </div>
-                        )}
 
-                        <div className="min-w-0 flex-1">
-                          <div className="flex items-center gap-1.5">
-                            {highlight.period && (
-                              <span className="rounded-full bg-blue-500/15 px-2 py-0.2 text-[10px] font-semibold uppercase tracking-wider text-blue-300 truncate">
-                                {highlight.period}
-                              </span>
-                            )}
-                            {highlight.image_url && (
-                              <span className="text-[10px] font-medium text-white/40 shrink-0">
+                            {highlight.image_url ? (
+                              <div className="h-9 w-9 shrink-0 overflow-hidden rounded-lg bg-black/40 border border-white/10">
+                                <img
+                                  src={formatMediaUrl(highlight.image_url, 128)}
+                                  alt={highlight.title || "Track record image"}
+                                  className="h-full w-full object-cover"
+                                />
+                              </div>
+                            ) : (
+                              <div className="h-9 w-9 shrink-0 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center type-micro font-semibold uppercase text-white/50">
                                 #{highlight.sort_order ?? 100}
-                              </span>
+                              </div>
                             )}
+
+                            <div className="min-w-0 flex-1">
+                              <div className="flex items-center gap-1.5">
+                                {highlight.period && (
+                                  <span className="rounded-full bg-blue-500/15 px-2 py-0.2 type-micro font-semibold uppercase tracking-wider text-blue-300 truncate">
+                                    {highlight.period}
+                                  </span>
+                                )}
+                                {highlight.image_url && (
+                                  <span className="type-micro font-medium text-white/40 shrink-0">
+                                    #{highlight.sort_order ?? 100}
+                                  </span>
+                                )}
+                              </div>
+
+                              <h4 className="mt-0.5 font-heading font-semibold type-body text-white leading-snug truncate">
+                                {highlight.title || "Untitled"}
+                              </h4>
+
+                              {highlight.description && (
+                                <p className="type-body-sm font-body text-white/55 line-clamp-1">
+                                  {highlight.description}
+                                </p>
+                              )}
+                            </div>
                           </div>
 
-                          <h4 className="mt-0.5 font-heading font-semibold text-xs sm:text-sm text-white leading-snug truncate">
-                            {highlight.title || "Untitled"}
-                          </h4>
+                          <div className="flex items-center gap-0.5 shrink-0">
+                            <button
+                              type="button"
+                              disabled={saving}
+                              onClick={() => onEditHighlight(highlight)}
+                              className={`rounded-lg text-white/50 hover:text-blue-300 hover:bg-white/5 transition-colors disabled:cursor-not-allowed disabled:opacity-40 p-1.5 ${focusRing}`}
+                              aria-label={`Edit ${highlight.title || "track record"}`}
+                            >
+                              <Pencil size={14} />
+                            </button>
 
-                          {highlight.description && (
-                            <p className="text-xs font-body text-white/55 line-clamp-1">
-                              {highlight.description}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-
-                      <div className="flex items-center gap-0.5 shrink-0">
-                        <button
-                          type="button"
-                          onClick={() => onEditHighlight(highlight)}
-                          className={`rounded-lg text-white/50 hover:text-blue-300 hover:bg-white/5 transition-colors disabled:cursor-not-allowed disabled:opacity-40 p-1.5 ${focusRing}`}
-                          aria-label={`Edit ${highlight.title || "track record"}`}
-                        >
-                          <Pencil size={14} />
-                        </button>
-
-                        <button
-                          type="button"
-                          onClick={() => onDeleteHighlight(highlight)}
-                          className={`rounded-lg text-white/50 hover:text-red-400 hover:bg-red-500/10 transition-colors disabled:cursor-not-allowed disabled:opacity-40 p-1.5 ${focusRing}`}
-                          aria-label={`Hapus ${highlight.title || "track record"}`}
-                        >
-                          <Trash2 size={14} />
-                        </button>
-                      </div>
-                    </article>
+                            <button
+                              type="button"
+                              disabled={saving}
+                              onClick={() => onDeleteHighlight(highlight)}
+                              className={`rounded-lg text-white/50 hover:text-red-400 hover:bg-red-500/10 transition-colors disabled:cursor-not-allowed disabled:opacity-40 p-1.5 ${focusRing}`}
+                              aria-label={`Hapus ${highlight.title || "track record"}`}
+                            >
+                              <Trash2 size={14} />
+                            </button>
+                          </div>
+                        </>
+                      )}
+                    </SortableItem>
                   ))}
-                </div>
+                </SortableGrid>
               )}
             </section>
           ))}

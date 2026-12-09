@@ -137,7 +137,7 @@ export function PublicNavbar({
           >
             {/* "N" text fading out when photo appears */}
             <span
-              className={`font-heading font-semibold text-base text-white absolute inset-0 flex items-center justify-center transition-all duration-500 ${
+              className={`font-heading font-semibold type-subheading text-white absolute inset-0 flex items-center justify-center transition-all duration-500 ${
                 showPhoto ? "opacity-0 scale-75" : "opacity-100 scale-100"
               }`}
             >
@@ -183,7 +183,7 @@ export function PublicNavbar({
                     type="button"
                     onMouseEnter={() => setHoveredNav(link.id)}
                     onClick={() => scrollTo(link.id)}
-                    className={`relative z-10 cursor-pointer px-3.5 py-1.5 text-xs font-medium font-body transition-colors duration-200 rounded-full ${
+                    className={`relative z-10 cursor-pointer px-3.5 py-1.5 type-body-sm font-medium font-body transition-colors duration-200 rounded-full ${
                       isHovered ? "text-white" : "text-white/85 hover:text-white"
                     } ${focusRing}`}
                   >

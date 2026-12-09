@@ -32,18 +32,18 @@ export function ServicesSection({
 
       <div className="relative z-10">
         <div className="mb-4">
-          <span className="apple-liquid-glass rounded-full inline-flex px-3.5 py-1 text-[11px] font-body font-medium uppercase tracking-wider text-blue-300">
+          <span className="apple-liquid-glass rounded-full inline-flex px-3.5 py-1 type-caption font-body font-medium uppercase tracking-wider text-blue-300">
             Digital Offerings
           </span>
         </div>
 
         <div className="mb-8 md:mb-10 flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div>
-            <h2 className="font-heading font-semibold text-white text-2xl md:text-3xl leading-tight tracking-tight">
+            <h2 className="font-heading font-semibold text-white type-heading leading-tight tracking-tight">
               Produk dan Layanan
             </h2>
           </div>
-          <p className="max-w-[42ch] text-xs sm:text-sm font-body leading-relaxed text-white/70 text-justify md:text-right">
+          <p className="max-w-[42ch] type-body font-body leading-relaxed text-white/70 text-justify md:text-right">
             Daftar tautan produk dan layanan digital yang tersedia.
           </p>
         </div>
@@ -135,15 +135,15 @@ export function ServicesSection({
 
                 {/* Bottom */}
                 <div className="relative z-10 w-full">
-                  <h3 className="font-heading font-semibold text-white text-base sm:text-lg tracking-tight leading-snug transition-colors duration-300 group-hover:text-blue-200">
+                  <h3 className="font-heading font-semibold text-white type-subheading tracking-tight leading-snug transition-colors duration-300 group-hover:text-blue-200">
                     {service.title || "Produk"}
                   </h3>
-                  <p className="mt-2 text-xs sm:text-sm text-white/70 font-body leading-relaxed">
+                  <p className="mt-2 type-body text-white/70 font-body leading-relaxed">
                     {service.description ||
                       "Klik untuk melihat detail penawaran ini."}
                   </p>
 
-                  <div className="mt-4 inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-blue-400 transition-all duration-300 group-hover:translate-x-0.5">
+                  <div className="mt-4 inline-flex items-center gap-1.5 type-caption font-semibold uppercase tracking-wider text-blue-400 transition-all duration-300 group-hover:translate-x-0.5">
                     Kunjungi <ArrowRight size={13} />
                   </div>
                 </div>

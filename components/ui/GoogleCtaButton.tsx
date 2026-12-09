@@ -58,8 +58,8 @@ export function GoogleCtaButton({
   // Content layout: 'sm' matches navbar links (px-3.5 py-1.5 text-xs font-medium) pixel-for-pixel
   const contentClasses =
     size === "sm"
-      ? "relative z-10 flex items-center justify-center gap-1 rounded-full px-3.5 py-1.5 text-xs font-medium font-body"
-      : "relative z-10 flex h-full w-full items-center justify-center gap-2 rounded-full px-5 py-2.5 text-xs sm:text-sm font-semibold font-body";
+      ? "relative z-10 flex items-center justify-center gap-1 rounded-full px-3.5 py-1.5 type-body-sm font-medium font-body"
+      : "relative z-10 flex h-full w-full items-center justify-center gap-2 rounded-full px-5 py-2.5 type-body font-semibold font-body";
 
   // Google Gemini AI Gradient Wave Colors (Yellow -> Green -> Cyan -> Blue -> Purple -> Coral)
   const geminiGradient =

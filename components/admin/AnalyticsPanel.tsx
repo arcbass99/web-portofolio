@@ -16,6 +16,7 @@ import type {
   PortfolioItem,
   ServiceItem,
 } from "../../types/content";
+import { AnalyticsCharts } from "./AnalyticsCharts";
 
 type AnalyticsPanelProps = {
   analytics: AdminAnalyticsData | null;
@@ -101,10 +102,10 @@ export function AnalyticsPanel({
     <div className="animate-in fade-in slide-in-from-bottom-2 duration-300 space-y-4">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl md:text-3xl font-heading font-semibold text-white tracking-tight leading-tight">
+          <h1 className="type-heading font-heading font-semibold text-white tracking-tight leading-tight">
             Statistik
           </h1>
-          <p className="text-white/70 text-xs sm:text-sm font-body leading-relaxed">
+          <p className="text-white/70 type-body font-body leading-relaxed">
             Ringkasan kunjungan halaman, apresiasi Galeri, dan interaksi Sifan
             via Upstash Redis.
           </p>
@@ -112,7 +113,7 @@ export function AnalyticsPanel({
 
         <div className="flex items-center gap-2.5 self-start sm:self-auto">
           <span
-            className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-body font-medium ${
+            className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 type-caption font-body font-medium ${
               analytics?.redisConfigured
                 ? "border-emerald-400/30 bg-emerald-500/15 text-emerald-200"
                 : "border-amber-400/30 bg-amber-500/15 text-amber-200"
@@ -136,7 +137,7 @@ export function AnalyticsPanel({
             type="button"
             onClick={onRefresh}
             disabled={loading}
-            className={`inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-xs font-body font-medium text-white/85 hover:bg-white/15 disabled:opacity-50 transition-colors cursor-pointer ${focusRing}`}
+            className={`inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 type-body-sm font-body font-medium text-white/85 hover:bg-white/15 disabled:opacity-50 transition-colors cursor-pointer ${focusRing}`}
           >
             <RefreshCw size={13} className={loading ? "animate-spin" : ""} />
             <span>{loading ? "Memuat..." : "Refresh"}</span>
@@ -154,7 +155,7 @@ export function AnalyticsPanel({
               className="solid-frost rounded-2xl border border-white/12 bg-[#141619] p-4 shadow-lg flex flex-col justify-between gap-3"
             >
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[11px] font-body font-medium uppercase tracking-wider text-white/60">
+                <span className="type-caption font-body font-medium uppercase tracking-wider text-white/60">
                   {card.label}
                 </span>
                 <span
@@ -163,13 +164,23 @@ export function AnalyticsPanel({
                   <Icon size={14} />
                 </span>
               </div>
-              <p className="text-2xl md:text-3xl font-heading font-semibold text-white tracking-tight">
+              <p className="type-heading font-heading font-semibold text-white tracking-tight">
                 {loading && !analytics ? "-" : card.value.toLocaleString("id-ID")}
               </p>
             </div>
           );
         })}
       </div>
+
+      {/* Visual Charts */}
+      <AnalyticsCharts
+        analytics={analytics}
+        loading={loading}
+        rankedGallery={rankedGallery}
+        rankedServices={rankedServices}
+        totalClaps={totalClaps}
+        focusRing={focusRing}
+      />
 
       {/* Leaderboards */}
       <div className="grid grid-cols-1 lg:grid-cols-[1.35fr_1fr] gap-4 items-start">
@@ -178,17 +189,17 @@ export function AnalyticsPanel({
           <div className="flex items-center justify-between gap-2 pb-3 mb-3 border-b border-white/10">
             <div className="flex items-center gap-2">
               <BarChart3 size={15} className="text-blue-400" />
-              <h2 className="font-heading font-semibold text-sm text-white">
+              <h2 className="font-heading font-semibold type-body text-white">
                 Apresiasi &amp; Tayangan Galeri
               </h2>
             </div>
-            <span className="text-[11px] font-body text-white/45">
+            <span className="type-caption font-body text-white/45">
               {rankedGallery.length} item
             </span>
           </div>
 
           {rankedGallery.length === 0 ? (
-            <p className="py-6 text-center text-xs font-body text-white/50">
+            <p className="py-6 text-center type-body-sm font-body text-white/50">
               Belum ada item galeri.
             </p>
           ) : (
@@ -199,27 +210,27 @@ export function AnalyticsPanel({
                   className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-[#0b0d0e]/80 px-3 py-2.5"
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white/5 text-[11px] font-heading font-semibold text-white/60">
+                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white/5 type-caption font-heading font-semibold text-white/60">
                       {index + 1}
                     </span>
                     <div className="min-w-0">
                       <div className="flex items-center gap-1.5">
-                        <p className="truncate text-xs sm:text-sm font-heading font-semibold text-white">
+                        <p className="truncate type-body font-heading font-semibold text-white">
                           {item.title || "Tanpa Judul"}
                         </p>
                         {item.is_featured && (
-                          <span className="shrink-0 rounded-full border border-amber-400/30 bg-amber-500/15 px-1.5 py-0.2 text-[9px] font-body font-medium text-amber-200">
+                          <span className="shrink-0 rounded-full border border-amber-400/30 bg-amber-500/15 px-1.5 py-0.2 type-micro font-body font-medium text-amber-200">
                             Beranda
                           </span>
                         )}
                       </div>
-                      <p className="truncate text-[11px] font-body text-white/45">
+                      <p className="truncate type-caption font-body text-white/45">
                         {item.tags || "Galeri"}
                       </p>
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-3 shrink-0 text-xs font-body">
+                  <div className="flex items-center gap-3 shrink-0 type-body-sm font-body">
                     <span
                       className="inline-flex items-center gap-1 text-white/60"
                       title="Detail dibuka"
@@ -246,17 +257,17 @@ export function AnalyticsPanel({
           <div className="flex items-center justify-between gap-2 pb-3 mb-3 border-b border-white/10">
             <div className="flex items-center gap-2">
               <Compass size={15} className="text-violet-400" />
-              <h2 className="font-heading font-semibold text-sm text-white">
+              <h2 className="font-heading font-semibold type-body text-white">
                 Klik Produk &amp; Layanan
               </h2>
             </div>
-            <span className="text-[11px] font-body text-white/45">
+            <span className="type-caption font-body text-white/45">
               {rankedServices.length} layanan
             </span>
           </div>
 
           {rankedServices.length === 0 ? (
-            <p className="py-6 text-center text-xs font-body text-white/50">
+            <p className="py-6 text-center type-body-sm font-body text-white/50">
               Belum ada produk atau layanan.
             </p>
           ) : (
@@ -266,10 +277,10 @@ export function AnalyticsPanel({
                   key={service.id}
                   className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-[#0b0d0e]/80 px-3 py-2.5"
                 >
-                  <p className="truncate text-xs sm:text-sm font-heading font-semibold text-white">
+                  <p className="truncate type-body font-heading font-semibold text-white">
                     {service.title || "Produk"}
                   </p>
-                  <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-blue-400/25 bg-blue-500/10 px-2.5 py-0.5 text-xs font-body font-medium text-blue-200">
+                  <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-blue-400/25 bg-blue-500/10 px-2.5 py-0.5 type-body-sm font-body font-medium text-blue-200">
                     <MousePointerClick size={11} />
                     <span>{clicks}</span>
                   </span>
@@ -278,7 +289,7 @@ export function AnalyticsPanel({
             </div>
           )}
 
-          <p className="mt-4 pt-3 border-t border-white/10 text-[11px] font-body leading-relaxed text-white/45">
+          <p className="mt-4 pt-3 border-t border-white/10 type-caption font-body leading-relaxed text-white/45">
             Metrik dicatat per sesi dan dibatching otomatis agar tetap super
             hemat kuota paket gratis Vercel &amp; Upstash Redis.
           </p>

@@ -25,7 +25,7 @@ export function AdminNotice({ focusRing, notice, onClose }: AdminNoticeProps) {
           : "border-blue-500/20 bg-blue-500/10 text-blue-100"
       }`}
     >
-      <p className="text-xs sm:text-sm font-medium leading-relaxed">{notice.message}</p>
+      <p className="type-body font-medium leading-relaxed">{notice.message}</p>
 
       <button
         type="button"

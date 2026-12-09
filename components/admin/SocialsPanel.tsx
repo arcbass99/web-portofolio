@@ -37,10 +37,10 @@ export function SocialsPanel({
   return (
     <div className="animate-in fade-in slide-in-from-bottom-2 duration-300">
       <div className="mb-3">
-        <h1 className="text-2xl md:text-3xl font-heading font-semibold text-white tracking-tight leading-tight">
+        <h1 className="type-heading font-heading font-semibold text-white tracking-tight leading-tight">
           Media Sosial
         </h1>
-        <p className="text-white/70 text-xs sm:text-sm font-body leading-relaxed">
+        <p className="text-white/70 type-body font-body leading-relaxed">
           Kelola tautan kontak utama (WhatsApp, Email, Instagram, LinkedIn, dll).
         </p>
       </div>
@@ -50,14 +50,14 @@ export function SocialsPanel({
         <div className="solid-frost border border-white/12 bg-[#141619] shadow-xl rounded-2xl p-4">
           {editingSocialId !== null && (
             <div className="mb-3 flex items-center justify-between rounded-xl border border-blue-500/20 bg-blue-500/10 px-3 py-2">
-              <p className="text-[11px] font-medium uppercase tracking-wider text-blue-300">
+              <p className="type-caption font-medium uppercase tracking-wider text-blue-300">
                 Mode Edit Link Sosial
               </p>
               <button
                 type="button"
                 onClick={onCancelEdit}
                 disabled={saving}
-                className="text-xs font-medium text-white/70 hover:text-white underline"
+                className="type-body-sm font-medium text-white/70 hover:text-white underline"
               >
                 Batal Edit
               </button>
@@ -68,7 +68,7 @@ export function SocialsPanel({
             <div>
               <label
                 htmlFor="socialTitle"
-                className="text-[11px] font-medium uppercase tracking-wider text-blue-400 mb-1.5 block font-body"
+                className="type-caption font-medium uppercase tracking-wider text-blue-400 mb-1.5 block font-body"
               >
                 Nama Media
               </label>
@@ -78,14 +78,14 @@ export function SocialsPanel({
                 onChange={(event) => setNewSocialTitle(event.target.value)}
                 disabled={saving}
                 placeholder="Ex: WhatsApp / Instagram"
-                className="w-full bg-[#0b0d0e] border border-white/15 text-white px-3 py-2 rounded-xl outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-400/20 text-xs sm:text-sm disabled:cursor-not-allowed disabled:opacity-60 transition-all"
+                className="w-full bg-[#0b0d0e] border border-white/15 text-white px-3 py-2 rounded-xl outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-400/20 type-body disabled:cursor-not-allowed disabled:opacity-60 transition-all"
               />
             </div>
 
             <div>
               <label
                 htmlFor="socialUrl"
-                className="text-[11px] font-medium uppercase tracking-wider text-blue-400 mb-1.5 block font-body"
+                className="type-caption font-medium uppercase tracking-wider text-blue-400 mb-1.5 block font-body"
               >
                 Link URL
               </label>
@@ -95,7 +95,7 @@ export function SocialsPanel({
                 onChange={(event) => setNewSocialUrl(event.target.value)}
                 disabled={saving}
                 placeholder="https://..."
-                className="w-full bg-[#0b0d0e] border border-white/15 text-white px-3 py-2 rounded-xl outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-400/20 text-xs sm:text-sm disabled:cursor-not-allowed disabled:opacity-60 transition-all"
+                className="w-full bg-[#0b0d0e] border border-white/15 text-white px-3 py-2 rounded-xl outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-400/20 type-body disabled:cursor-not-allowed disabled:opacity-60 transition-all"
               />
             </div>
 
@@ -124,7 +124,7 @@ export function SocialsPanel({
                   type="button"
                   onClick={onCancelEdit}
                   disabled={saving}
-                  className={`bg-white/10 text-white hover:bg-white/15 px-4 py-2.5 rounded-full font-medium text-xs border border-white/10 disabled:opacity-50 transition-colors ${focusRing}`}
+                  className={`bg-white/10 text-white hover:bg-white/15 px-4 py-2.5 rounded-full font-medium type-body-sm border border-white/10 disabled:opacity-50 transition-colors ${focusRing}`}
                 >
                   Batal
                 </button>
@@ -136,10 +136,10 @@ export function SocialsPanel({
         {/* Multi-column Compact Grid for Social Links */}
         {socials.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-white/15 bg-[#141619]/50 p-6 text-center">
-            <p className="text-xs sm:text-sm font-heading font-semibold text-white/80">
+            <p className="type-body font-heading font-semibold text-white/80">
               Belum ada link sosial.
             </p>
-            <p className="mt-1 text-xs font-body text-white/50">
+            <p className="mt-1 type-body-sm font-body text-white/50">
               Tambahkan link agar pengunjung bisa menemukan kanal utamamu.
             </p>
           </div>
@@ -152,7 +152,7 @@ export function SocialsPanel({
               >
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-1.5">
-                    <h4 className="font-heading font-semibold text-white text-xs sm:text-sm leading-snug truncate">
+                    <h4 className="font-heading font-semibold text-white type-body leading-snug truncate">
                       {social.title || "Untitled Link"}
                     </h4>
                     {social.url && (
@@ -167,7 +167,7 @@ export function SocialsPanel({
                       </a>
                     )}
                   </div>
-                  <p className="text-xs font-body text-white/50 truncate mt-0.5">
+                  <p className="type-body-sm font-body text-white/50 truncate mt-0.5">
                     {social.url || "-"}
                   </p>
                 </div>

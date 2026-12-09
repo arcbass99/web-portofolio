@@ -19,17 +19,6 @@
   --font-heading: "Google Sans", system-ui, -apple-system, sans-serif;
   --font-body: "Google Sans Text", "Google Sans", system-ui, -apple-system, sans-serif;
 
-  /* Standardized Functional Text Sizes */
-  --text-caption: 11px;
-  --text-body-sm: 13px;
-  --text-body: 14px;
-  --text-subheading: 16px;
-  --text-heading-sm: 18px;
-  --text-heading: 24px;
-  --text-heading-lg: 30px;
-  --text-display: 38px;
-  --text-hero: 48px;
-
   /* Radii */
   --radius-sm: 8px;
   --radius-md: 12px;
@@ -38,6 +27,91 @@
   /* Shadows */
   --shadow-mockup: rgba(0, 0, 0, 0.2) 0px 0px 32px 8px;
   --shadow-dropdown: rgba(50, 50, 93, 0.12) 0px 16px 32px 0px;
+}
+
+:root {
+  /* Parent Typography Scale (Single Source of Truth — Public & Admin) */
+  --fs-micro: 10px;
+  --fs-caption: 11px;
+  --fs-body-sm: 12px;
+
+  --fs-body-mobile: 12px;
+  --fs-body-desktop: 14px;
+
+  --fs-subheading-mobile: 16px;
+  --fs-subheading-desktop: 18px;
+
+  --fs-heading-mobile: 24px;
+  --fs-heading-desktop: 30px;
+
+  --fs-page-title-mobile: 30px;
+  --fs-page-title-desktop: 36px;
+
+  --fs-hero-mobile: 30px;
+  --fs-hero-tablet: 48px;
+  --fs-hero-desktop: 60px;
+}
+
+.type-micro {
+  font-size: var(--fs-micro);
+}
+
+.type-caption {
+  font-size: var(--fs-caption);
+}
+
+.type-body-sm {
+  font-size: var(--fs-body-sm);
+}
+
+.type-body {
+  font-size: var(--fs-body-mobile);
+}
+
+.type-subheading {
+  font-size: var(--fs-subheading-mobile);
+}
+
+.type-heading {
+  font-size: var(--fs-heading-mobile);
+}
+
+.type-page-title {
+  font-size: var(--fs-page-title-mobile);
+}
+
+.type-hero {
+  font-size: var(--fs-hero-mobile);
+}
+
+@media (min-width: 640px) {
+  .type-body {
+    font-size: var(--fs-body-desktop);
+  }
+
+  .type-subheading {
+    font-size: var(--fs-subheading-desktop);
+  }
+
+  .type-hero {
+    font-size: var(--fs-hero-tablet);
+  }
+}
+
+@media (min-width: 768px) {
+  .type-heading {
+    font-size: var(--fs-heading-desktop);
+  }
+
+  .type-page-title {
+    font-size: var(--fs-page-title-desktop);
+  }
+}
+
+@media (min-width: 1024px) {
+  .type-hero {
+    font-size: var(--fs-hero-desktop);
+  }
 }
 
 @layer base {

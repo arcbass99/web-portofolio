@@ -1359,13 +1359,13 @@ export function CloudCompanion({
                 <div className="mb-1.5 border-b border-white/10 pb-1.5">
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-1.5 min-w-0">
-                      <span className="text-[10px] font-heading font-semibold uppercase tracking-wider text-blue-300 truncate">
+                      <span className="type-micro font-heading font-semibold uppercase tracking-wider text-blue-300 truncate">
                         ☁️ Sifan · {activeSectionLabel}
                       </span>
                       {treatCount > 0 && (
                         <span
                           title={`${treatCount} permen (Lv.${candyTier.level} ${candyTier.label})`}
-                          className={`rounded-full border px-1.5 py-0.2 text-[9px] font-body font-medium shrink-0 ${candyTier.badgeClass}`}
+                          className={`rounded-full border px-1.5 py-0.2 type-micro font-body font-medium shrink-0 ${candyTier.badgeClass}`}
                         >
                           🍬 {treatCount} · Lv.{candyTier.level}
                         </span>
@@ -1388,7 +1388,7 @@ export function CloudCompanion({
                           type="button"
                           onClick={snapBackToRightEdge}
                           title="Kembalikan Sifan ke tepi kanan"
-                          className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-white/5 px-2 py-0.5 text-[10px] font-body text-white/80 hover:bg-white/15 transition-colors cursor-pointer"
+                          className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-white/5 px-2 py-0.5 type-micro font-body text-white/80 hover:bg-white/15 transition-colors cursor-pointer"
                         >
                           <CornerDownRight size={10} />
                           <span>Rata kanan</span>
@@ -1409,7 +1409,7 @@ export function CloudCompanion({
                   </div>
                   {treatCount > 0 && (
                     <div className="mt-1.5 space-y-1">
-                      <div className="flex items-center justify-between text-[9px] font-body text-white/60">
+                      <div className="flex items-center justify-between type-micro font-body text-white/60">
                         <span>
                           {candyTier.nextMilestone !== null
                             ? `Evolusi Lv.${candyTier.level} ${candyTier.label} (${treatCount}/${candyTier.nextMilestone})`
@@ -1429,7 +1429,7 @@ export function CloudCompanion({
               )}
 
               {speech && (
-                <p className="text-[11px] font-body font-medium leading-snug text-white/90">
+                <p className="type-caption font-body font-medium leading-snug text-white/90">
                   {speech}
                 </p>
               )}
@@ -1441,14 +1441,14 @@ export function CloudCompanion({
                       <button
                         type="button"
                         onClick={() => handleTourAction("featured")}
-                        className="rounded-full border border-blue-400/25 bg-blue-500/15 px-2.5 py-1 text-[10px] font-body font-medium text-blue-200 hover:bg-blue-500/25 transition-colors cursor-pointer"
+                        className="rounded-full border border-blue-400/25 bg-blue-500/15 px-2.5 py-1 type-micro font-body font-medium text-blue-200 hover:bg-blue-500/25 transition-colors cursor-pointer"
                       >
                         ✨ Galeri Pilihan
                       </button>
                       <button
                         type="button"
                         onClick={() => handleTourAction("about")}
-                        className="rounded-full border border-white/15 bg-white/5 px-2.5 py-1 text-[10px] font-body font-medium text-white/85 hover:bg-white/15 transition-colors cursor-pointer"
+                        className="rounded-full border border-white/15 bg-white/5 px-2.5 py-1 type-micro font-body font-medium text-white/85 hover:bg-white/15 transition-colors cursor-pointer"
                       >
                         🧬 Tentang Nafis
                       </button>
@@ -1456,7 +1456,7 @@ export function CloudCompanion({
                         <button
                           type="button"
                           onClick={() => handleTourAction("services")}
-                          className="rounded-full border border-white/15 bg-white/5 px-2.5 py-1 text-[10px] font-body font-medium text-white/85 hover:bg-white/15 transition-colors cursor-pointer"
+                          className="rounded-full border border-white/15 bg-white/5 px-2.5 py-1 type-micro font-body font-medium text-white/85 hover:bg-white/15 transition-colors cursor-pointer"
                         >
                           💼 Layanan
                         </button>
@@ -1469,14 +1469,14 @@ export function CloudCompanion({
                           });
                           router.push("/galeri");
                         }}
-                        className="rounded-full border border-violet-400/25 bg-violet-500/15 px-2.5 py-1 text-[10px] font-body font-medium text-violet-200 hover:bg-violet-500/25 transition-colors cursor-pointer"
+                        className="rounded-full border border-violet-400/25 bg-violet-500/15 px-2.5 py-1 type-micro font-body font-medium text-violet-200 hover:bg-violet-500/25 transition-colors cursor-pointer"
                       >
                         📂 Semua Galeri
                       </button>
                       <button
                         type="button"
                         onClick={handleSurprise}
-                        className="rounded-full border border-amber-400/25 bg-amber-500/15 px-2.5 py-1 text-[10px] font-body font-medium text-amber-200 hover:bg-amber-500/25 transition-colors cursor-pointer"
+                        className="rounded-full border border-amber-400/25 bg-amber-500/15 px-2.5 py-1 type-micro font-body font-medium text-amber-200 hover:bg-amber-500/25 transition-colors cursor-pointer"
                       >
                         🎲 Kejutan
                       </button>
@@ -1486,28 +1486,28 @@ export function CloudCompanion({
                       <button
                         type="button"
                         onClick={() => handleGalleryFilterChip("image")}
-                        className="rounded-full border border-blue-400/25 bg-blue-500/15 px-2.5 py-1 text-[10px] font-body font-medium text-blue-200 hover:bg-blue-500/25 transition-colors cursor-pointer"
+                        className="rounded-full border border-blue-400/25 bg-blue-500/15 px-2.5 py-1 type-micro font-body font-medium text-blue-200 hover:bg-blue-500/25 transition-colors cursor-pointer"
                       >
                         🖼️ Foto &amp; Desain
                       </button>
                       <button
                         type="button"
                         onClick={() => handleGalleryFilterChip("video")}
-                        className="rounded-full border border-white/15 bg-white/5 px-2.5 py-1 text-[10px] font-body font-medium text-white/85 hover:bg-white/15 transition-colors cursor-pointer"
+                        className="rounded-full border border-white/15 bg-white/5 px-2.5 py-1 type-micro font-body font-medium text-white/85 hover:bg-white/15 transition-colors cursor-pointer"
                       >
                         🎬 Video
                       </button>
                       <button
                         type="button"
                         onClick={() => handleGalleryFilterChip("all")}
-                        className="rounded-full border border-white/15 bg-white/5 px-2.5 py-1 text-[10px] font-body font-medium text-white/85 hover:bg-white/15 transition-colors cursor-pointer"
+                        className="rounded-full border border-white/15 bg-white/5 px-2.5 py-1 type-micro font-body font-medium text-white/85 hover:bg-white/15 transition-colors cursor-pointer"
                       >
                         Semua
                       </button>
                       <button
                         type="button"
                         onClick={() => router.push("/")}
-                        className="rounded-full border border-violet-400/25 bg-violet-500/15 px-2.5 py-1 text-[10px] font-body font-medium text-violet-200 hover:bg-violet-500/25 transition-colors cursor-pointer"
+                        className="rounded-full border border-violet-400/25 bg-violet-500/15 px-2.5 py-1 type-micro font-body font-medium text-violet-200 hover:bg-violet-500/25 transition-colors cursor-pointer"
                       >
                         🏠 Beranda
                       </button>
@@ -1521,7 +1521,7 @@ export function CloudCompanion({
                         ? `Berikan permen (${treatCount}/${candyTier.nextMilestone})`
                         : `Permen Sultan (${treatCount})`
                     }
-                    className={`rounded-full border px-2.5 py-1 text-[10px] font-body font-medium transition-colors cursor-pointer ${candyTier.badgeClass} hover:brightness-110`}
+                    className={`rounded-full border px-2.5 py-1 type-micro font-body font-medium transition-colors cursor-pointer ${candyTier.badgeClass} hover:brightness-110`}
                   >
                     {candyTier.hasCottonCandyTint ? "🍭 Gulali" : "🍬 Permen"}
                   </button>
@@ -1529,7 +1529,7 @@ export function CloudCompanion({
                     <button
                       type="button"
                       onClick={triggerCandyParty}
-                      className="rounded-full border border-amber-300/35 bg-amber-400/20 px-2.5 py-1 text-[10px] font-body font-medium text-amber-100 hover:bg-amber-400/30 transition-colors cursor-pointer"
+                      className="rounded-full border border-amber-300/35 bg-amber-400/20 px-2.5 py-1 type-micro font-body font-medium text-amber-100 hover:bg-amber-400/30 transition-colors cursor-pointer"
                     >
                       👑 Pesta Awan
                     </button>
@@ -1537,14 +1537,14 @@ export function CloudCompanion({
                   <button
                     type="button"
                     onClick={triggerSalto}
-                    className="rounded-full border border-white/15 bg-white/5 px-2.5 py-1 text-[10px] font-body font-medium text-white/85 hover:bg-white/15 transition-colors cursor-pointer"
+                    className="rounded-full border border-white/15 bg-white/5 px-2.5 py-1 type-micro font-body font-medium text-white/85 hover:bg-white/15 transition-colors cursor-pointer"
                   >
                     🤸 Salto!
                   </button>
                   <button
                     type="button"
                     onClick={triggerCoolMode}
-                    className="rounded-full border border-white/15 bg-white/5 px-2.5 py-1 text-[10px] font-body font-medium text-white/85 hover:bg-white/15 transition-colors cursor-pointer"
+                    className="rounded-full border border-white/15 bg-white/5 px-2.5 py-1 type-micro font-body font-medium text-white/85 hover:bg-white/15 transition-colors cursor-pointer"
                   >
                     😎 Keren
                   </button>
@@ -1576,7 +1576,7 @@ export function CloudCompanion({
                     delay: p.delay,
                     ease: "easeOut",
                   }}
-                  className="absolute text-xs font-bold drop-shadow"
+                  className="absolute type-body-sm font-bold drop-shadow"
                 >
                   {p.kind === "candy" ? (
                     <span>{p.id % 2 === 0 ? "🍬" : "🍭"}</span>
@@ -1608,7 +1608,7 @@ export function CloudCompanion({
                     repeat: Infinity,
                     ease: "easeOut",
                   }}
-                  className="block text-[11px] font-heading font-bold text-blue-300"
+                  className="block type-caption font-heading font-bold text-blue-300"
                 >
                   Zzz
                 </motion.span>

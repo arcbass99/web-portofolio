@@ -27,14 +27,14 @@ export function AdminSidebar({
           {/* Left: Brand identity */}
           <div className="flex items-center justify-between sm:justify-start gap-3">
             <div className="flex items-center gap-2.5">
-              <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white text-black font-heading font-semibold text-xs shadow-sm">
+              <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white text-black font-heading font-semibold type-body-sm shadow-sm">
                 N
               </div>
               <div className="flex items-baseline gap-2">
-                <h2 className="text-xs sm:text-sm font-heading font-semibold tracking-tight text-white">
+                <h2 className="type-body font-heading font-semibold tracking-tight text-white">
                   I&apos;m Nafis<span className="text-blue-400">.</span>
                 </h2>
-                <span className="rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-[10px] font-body font-medium uppercase tracking-wider text-blue-300">
+                <span className="rounded-full border border-white/10 bg-white/5 px-2 py-0.5 type-micro font-body font-medium uppercase tracking-wider text-blue-300">
                   Console
                 </span>
               </div>
@@ -46,7 +46,7 @@ export function AdminSidebar({
                 href="/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className={`inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-[11px] font-medium text-white/80 transition hover:bg-white/15 hover:text-white ${focusRing}`}
+                className={`inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/5 px-2.5 py-1 type-caption font-medium text-white/80 transition hover:bg-white/15 hover:text-white ${focusRing}`}
                 title="Lihat Halaman Publik"
               >
                 <span>Web</span>
@@ -78,7 +78,7 @@ export function AdminSidebar({
                   key={item.id}
                   onClick={() => onChangeTab(item.id)}
                   aria-current={isActive ? "page" : undefined}
-                  className={`relative flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${focusRing} ${
+                  className={`relative flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 type-body-sm font-medium transition-colors cursor-pointer ${focusRing} ${
                     isActive
                       ? "text-black font-semibold"
                       : "text-white/70 hover:text-white hover:bg-white/5"
@@ -100,7 +100,7 @@ export function AdminSidebar({
                     <span>{item.label}</span>
                     {typeof item.count === "number" && (
                       <span
-                        className={`rounded-full px-1.5 py-0.2 text-[10px] font-semibold leading-tight ${
+                        className={`rounded-full px-1.5 py-0.2 type-micro font-semibold leading-tight ${
                           isActive
                             ? "bg-black/10 text-black"
                             : "bg-white/10 text-white/70"
@@ -121,7 +121,7 @@ export function AdminSidebar({
               href="/"
               target="_blank"
               rel="noopener noreferrer"
-              className={`inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-medium text-white/80 transition hover:bg-white/15 hover:text-white ${focusRing}`}
+              className={`inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 type-body-sm font-medium text-white/80 transition hover:bg-white/15 hover:text-white ${focusRing}`}
               title="Buka halaman publik di tab baru"
             >
               <span>Lihat Web</span>
@@ -131,7 +131,7 @@ export function AdminSidebar({
             <button
               type="button"
               onClick={onSignOut}
-              className={`inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-medium text-white/70 transition hover:border-red-500/30 hover:bg-red-500/15 hover:text-red-300 cursor-pointer ${focusRing}`}
+              className={`inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 type-body-sm font-medium text-white/70 transition hover:border-red-500/30 hover:bg-red-500/15 hover:text-red-300 cursor-pointer ${focusRing}`}
               title="Logout dari semua perangkat"
             >
               <LogOut size={13} aria-hidden="true" />

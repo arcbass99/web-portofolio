@@ -34,10 +34,10 @@ export function AboutPanel({
     <div className="animate-in fade-in slide-in-from-bottom-2 duration-300">
       <div className="mb-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
         <div>
-          <h1 className="text-2xl md:text-3xl font-heading font-semibold text-white tracking-tight leading-tight">
+          <h1 className="type-heading font-heading font-semibold text-white tracking-tight leading-tight">
             Profil Utama
           </h1>
-          <p className="text-white/70 text-xs sm:text-sm font-body leading-relaxed">
+          <p className="text-white/70 type-body font-body leading-relaxed">
             Kelola identitas, foto profil, dan teks pengenalan di halaman utama.
           </p>
         </div>
@@ -48,7 +48,7 @@ export function AboutPanel({
           {/* Left Column: Compact Banner Preview & Input */}
           <div className="flex flex-col gap-3">
             <div className="rounded-xl border border-white/10 bg-[#0b0d0e] p-2.5">
-              <p className="text-[11px] font-body font-medium uppercase tracking-wider text-white/60 mb-2">
+              <p className="type-caption font-body font-medium uppercase tracking-wider text-white/60 mb-2">
                 Preview Foto / Banner
               </p>
               <div className="aspect-[4/5] w-full max-w-[180px] mx-auto overflow-hidden rounded-xl bg-white/5 flex items-center justify-center">
@@ -61,7 +61,7 @@ export function AboutPanel({
                 ) : (
                   <div className="flex flex-col items-center gap-1.5 text-white/30 p-4 text-center">
                     <ImageIcon size={22} />
-                    <span className="text-xs font-body">Belum ada foto</span>
+                    <span className="type-body-sm font-body">Belum ada foto</span>
                   </div>
                 )}
               </div>
@@ -70,7 +70,7 @@ export function AboutPanel({
             <div>
               <label
                 htmlFor="bannerUrl"
-                className="text-[11px] font-medium uppercase tracking-wider text-blue-400 mb-1.5 block font-body"
+                className="type-caption font-medium uppercase tracking-wider text-blue-400 mb-1.5 block font-body"
               >
                 ID Google Drive Banner
               </label>
@@ -79,10 +79,10 @@ export function AboutPanel({
                 value={bannerUrl}
                 onChange={(event) => setBannerUrl(event.target.value)}
                 disabled={saving}
-                className="w-full bg-[#0b0d0e] border border-white/15 text-white px-3 py-2 rounded-xl outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-400/20 transition-all text-xs sm:text-sm disabled:cursor-not-allowed disabled:opacity-60"
+                className="w-full bg-[#0b0d0e] border border-white/15 text-white px-3 py-2 rounded-xl outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-400/20 transition-all type-body disabled:cursor-not-allowed disabled:opacity-60"
                 placeholder="Paste ID Drive..."
               />
-              <p className="mt-1 text-xs font-body leading-relaxed text-white/50">
+              <p className="mt-1 type-body-sm font-body leading-relaxed text-white/50">
                 Isi ID Google Drive atau URL gambar publik.
               </p>
             </div>
@@ -94,7 +94,7 @@ export function AboutPanel({
               <div>
                 <label
                   htmlFor="headline"
-                  className="text-[11px] font-medium uppercase tracking-wider text-blue-400 mb-1.5 block font-body"
+                  className="type-caption font-medium uppercase tracking-wider text-blue-400 mb-1.5 block font-body"
                 >
                   Headline Utama
                 </label>
@@ -104,14 +104,14 @@ export function AboutPanel({
                   onChange={(event) => setHeadline(event.target.value)}
                   disabled={saving}
                   placeholder="Hai, saya Nafis"
-                  className="w-full bg-[#0b0d0e] border border-white/15 text-white px-3 py-2 rounded-xl outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-400/20 transition-all text-xs sm:text-sm disabled:cursor-not-allowed disabled:opacity-60"
+                  className="w-full bg-[#0b0d0e] border border-white/15 text-white px-3 py-2 rounded-xl outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-400/20 transition-all type-body disabled:cursor-not-allowed disabled:opacity-60"
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="description"
-                  className="text-[11px] font-medium uppercase tracking-wider text-blue-400 mb-1.5 block font-body"
+                  className="type-caption font-medium uppercase tracking-wider text-blue-400 mb-1.5 block font-body"
                 >
                   Deskripsi Bio
                 </label>
@@ -122,7 +122,7 @@ export function AboutPanel({
                   disabled={saving}
                   rows={5}
                   placeholder="Tulis deskripsi singkat profil..."
-                  className="w-full bg-[#0b0d0e] border border-white/15 text-white px-3 py-2 rounded-xl outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-400/20 transition-all text-xs sm:text-sm leading-relaxed disabled:cursor-not-allowed disabled:opacity-60"
+                  className="w-full bg-[#0b0d0e] border border-white/15 text-white px-3 py-2 rounded-xl outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-400/20 transition-all type-body leading-relaxed disabled:cursor-not-allowed disabled:opacity-60"
                 />
               </div>
             </div>

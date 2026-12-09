@@ -117,21 +117,21 @@ export function HeroSection({
           <motion.div {...blurFadeIn(0.35)} className="mb-5">
             <div className="apple-liquid-glass inline-flex items-center gap-2 rounded-full px-3.5 py-1">
               <span className="flex h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
-              <span className="text-[11px] font-medium uppercase tracking-wider text-white/90 font-body">
+              <span className="type-caption font-medium uppercase tracking-wider text-white/90 font-body">
                 Open for Collaboration
               </span>
             </div>
           </motion.div>
 
           {/* Display Hero Headline */}
-          <h1 className="text-3xl sm:text-5xl lg:text-[3.75rem] font-heading font-semibold text-white leading-[1.08] tracking-tight max-w-2xl">
+          <h1 className="type-hero font-heading font-semibold text-white leading-[1.08] tracking-tight max-w-2xl">
             <BlurText text={about?.headline || "Hai, saya Nafis"} />
           </h1>
 
           {/* Standardized Body Description */}
           <motion.p
             {...blurFadeIn(0.7)}
-            className="mt-4 max-w-[58ch] text-xs sm:text-sm text-white/70 font-body leading-relaxed text-justify md:text-left"
+            className="mt-4 max-w-[58ch] type-body text-white/70 font-body leading-relaxed text-justify md:text-left"
           >
             {about?.description ||
               "Memadukan pola pikir analitis dari Biologi dengan eksplorasi web, AI, dan desain untuk menerjemahkan masalah rumit menjadi solusi digital yang presisi."}
@@ -199,7 +199,7 @@ export function HeroSection({
               className="mt-6 flex flex-col items-center lg:items-end gap-2 w-full max-w-[280px]"
             >
               <div className="apple-liquid-glass rounded-full px-3.5 py-1 w-fit">
-                <span className="text-[11px] font-medium text-white/80 font-body uppercase tracking-wider">
+                <span className="type-caption font-medium text-white/80 font-body uppercase tracking-wider">
                   Temukan saya di
                 </span>
               </div>
@@ -228,7 +228,7 @@ export function HeroSection({
                           href={link.url || "#"}
                           target={isExternal ? "_blank" : undefined}
                           rel={isExternal ? "noopener noreferrer" : undefined}
-                          className="font-heading font-semibold text-base sm:text-lg text-white/70 tracking-tight transition-all duration-300 group-hover/marquee:opacity-30 hover:!opacity-100 hover:!text-blue-400 hover:drop-shadow-[0_0_14px_rgba(66,133,244,0.5)]"
+                          className="font-heading font-semibold type-subheading text-white/70 tracking-tight transition-all duration-300 group-hover/marquee:opacity-30 hover:!opacity-100 hover:!text-blue-400 hover:drop-shadow-[0_0_14px_rgba(66,133,244,0.5)]"
                         >
                           {link.title}
                         </a>

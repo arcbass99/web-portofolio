@@ -155,7 +155,7 @@ export function ClapButton({
           : `Beri apresiasi (${userClaps}/${MAX_CLAPS_PER_ITEM})`
       }
       className={`relative z-20 inline-flex items-center gap-1.5 rounded-full border font-body font-medium transition-all duration-200 cursor-pointer select-none ${
-        isSmall ? "px-2.5 py-1 text-[11px]" : "px-3.5 py-1.5 text-xs"
+        isSmall ? "px-2.5 py-1 type-caption" : "px-3.5 py-1.5 type-body-sm"
       } ${
         hasClapped
           ? "border-rose-400/40 bg-rose-500/15 text-rose-200 shadow-[0_0_18px_rgba(244,63,94,0.2)] hover:bg-rose-500/25"
@@ -170,7 +170,7 @@ export function ClapButton({
             animate={{ opacity: 0, y: b.y, x: b.x, scale: 1.05 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.55, ease: "easeOut" }}
-            className="pointer-events-none absolute -top-2 left-1/2 -translate-x-1/2 text-[10px] font-bold text-rose-300"
+            className="pointer-events-none absolute -top-2 left-1/2 -translate-x-1/2 type-micro font-bold text-rose-300"
           >
             +1
           </motion.span>
@@ -185,7 +185,7 @@ export function ClapButton({
       />
       <span>{formatCompactCount(count)}</span>
       {!isSmall && (
-        <span className="text-[11px] opacity-75">
+        <span className="type-caption opacity-75">
           {userClaps >= MAX_CLAPS_PER_ITEM ? "Maks" : "Apresiasi"}
         </span>
       )}

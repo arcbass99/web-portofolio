@@ -30,9 +30,9 @@ export function AdminMobileHeader({
           <Menu size={20} aria-hidden="true" />
         </button>
 
-        <h2 className="text-sm font-heading font-semibold tracking-tight text-white">
+        <h2 className="type-body font-heading font-semibold tracking-tight text-white">
           I’m Nafis<span className="text-blue-400">.</span>
-          <span className="ml-2 font-body text-[10px] font-medium uppercase tracking-wider text-white/50">
+          <span className="ml-2 font-body type-micro font-medium uppercase tracking-wider text-white/50">
             Admin
           </span>
         </h2>

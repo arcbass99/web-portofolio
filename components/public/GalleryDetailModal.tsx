@@ -141,7 +141,7 @@ export function GalleryDetailModal({
                       return (
                         <div className="flex h-full flex-col items-center justify-center px-4 text-center text-slate-400">
                           <ArrowUpRight size={28} className="mb-2 opacity-60" />
-                          <p className="text-xs font-body font-medium">
+                          <p className="type-body-sm font-body font-medium">
                             Gagal memuat pratinjau gambar
                           </p>
                         </div>
@@ -162,7 +162,7 @@ export function GalleryDetailModal({
                   })() : (
                     <div className="flex h-full flex-col items-center justify-center px-4 text-center text-slate-400">
                       <ArrowUpRight size={28} className="mb-2 opacity-60" />
-                      <p className="text-xs font-body font-medium">
+                      <p className="type-body-sm font-body font-medium">
                         Media galeri belum tersedia
                       </p>
                     </div>
@@ -171,22 +171,22 @@ export function GalleryDetailModal({
 
                 <div className="flex flex-col justify-between gap-5 p-1">
                   <div>
-                    <span className="inline-flex max-w-full rounded-full border px-3 py-1 text-[11px] font-body font-medium uppercase tracking-wider border-white/10 bg-white/5 text-blue-300">
+                    <span className="inline-flex max-w-full rounded-full border px-3 py-1 type-caption font-body font-medium uppercase tracking-wider border-white/10 bg-white/5 text-blue-300">
                       <span className="truncate">{item.tags || "Galeri"}</span>
                     </span>
 
-                    <h3 className="mt-3.5 text-xl md:text-2xl font-heading font-semibold tracking-tight text-white">
+                    <h3 className="mt-3.5 type-heading font-heading font-semibold tracking-tight text-white">
                       {item.title || "Tanpa Judul"}
                     </h3>
 
-                    <p className="mt-3 whitespace-pre-line text-xs sm:text-sm font-body leading-relaxed text-white/70 text-justify">
+                    <p className="mt-3 whitespace-pre-line type-body font-body leading-relaxed text-white/70 text-justify">
                       {item.description ||
                         "Belum ada deskripsi detail untuk item galeri ini."}
                     </p>
                   </div>
 
                   <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-white/10">
-                    <span className="text-xs font-body text-white/50">
+                    <span className="type-body-sm font-body text-white/50">
                       Suka dengan karya atau momen ini?
                     </span>
                     <ClapButton

@@ -36,7 +36,7 @@ export function AdminBottomNav({
             }`}
           >
             {item.icon}
-            <span className="max-w-full truncate text-[9px] uppercase leading-none tracking-tight font-body">
+            <span className="max-w-full truncate type-micro uppercase leading-none tracking-tight font-body">
               {item.label}
             </span>
           </button>

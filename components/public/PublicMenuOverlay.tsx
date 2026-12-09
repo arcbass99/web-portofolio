@@ -87,7 +87,7 @@ export function PublicMenuOverlay({
           </button>
 
           <div className="apple-liquid-glass w-full max-w-xs rounded-[1.75rem] p-5 flex flex-col gap-2 text-center font-heading font-semibold tracking-tight">
-            <span className="text-[11px] font-body font-medium uppercase tracking-wider text-white/50 mb-1">
+            <span className="type-caption font-body font-medium uppercase tracking-wider text-white/50 mb-1">
               Navigasi Halaman
             </span>
             {menuItems.map((item, index) => (
@@ -99,7 +99,7 @@ export function PublicMenuOverlay({
                 transition={{ delay: index * 0.06 }}
                 onClick={() => onNavigate(item.id)}
                 aria-label={`Buka bagian ${item.label}`}
-                className={`w-full py-2.5 px-4 text-base sm:text-lg text-white rounded-xl hover:bg-white/10 transition-all hover:text-blue-300 ${focusRing}`}
+                className={`w-full py-2.5 px-4 type-subheading text-white rounded-xl hover:bg-white/10 transition-all hover:text-blue-300 ${focusRing}`}
               >
                 {item.label}
               </motion.button>

@@ -10,7 +10,10 @@ import type {
   SocialLink,
 } from "../types/content";
 import { getErrorMessage } from "./errors";
+import type { SortOrderPatch } from "./reorder";
 import { supabase } from "./supabase";
+
+export type SortableTable = "portfolio" | "services" | "profile_highlights";
 
 export type AdminData = {
   about: AboutMe | null;
@@ -375,4 +378,23 @@ export const deleteAdminItem = async (table: EditableTable, id: number) => {
   const { error } = await supabase.from(table).delete().eq("id", id);
 
   if (error) throw error;
+};
+
+export const updateAdminSortOrders = async (
+  table: SortableTable,
+  patches: SortOrderPatch[],
+): Promise<void> => {
+  if (patches.length === 0) return;
+
+  const results = await Promise.all(
+    patches.map(({ id, sort_order }) =>
+      supabase.from(table).update({ sort_order }).eq("id", id),
+    ),
+  );
+
+  for (const result of results) {
+    if (result.error) {
+      throw result.error;
+    }
+  }
 };
