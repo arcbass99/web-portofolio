@@ -178,8 +178,6 @@ export function AnalyticsPanel({
         loading={loading}
         rankedGallery={rankedGallery}
         rankedServices={rankedServices}
-        totalClaps={totalClaps}
-        focusRing={focusRing}
       />
 
       {/* Leaderboards */}
@@ -288,11 +286,6 @@ export function AnalyticsPanel({
               ))}
             </div>
           )}
-
-          <p className="mt-4 pt-3 border-t border-white/10 type-caption font-body leading-relaxed text-white/45">
-            Metrik dicatat per sesi dan dibatching otomatis agar tetap super
-            hemat kuota paket gratis Vercel &amp; Upstash Redis.
-          </p>
         </div>
       </div>
     </div>

@@ -1,8 +1,4 @@
-import type {
-  AdminAnalyticsData,
-  PortfolioItem,
-  ServiceItem,
-} from "../types/content";
+import type { PortfolioItem, ServiceItem } from "../types/content";
 
 export type GalleryMetricRow = {
   item: Pick<PortfolioItem, "id" | "title">;
@@ -23,16 +19,11 @@ export type GalleryChartData = {
   hasActivity: boolean;
 };
 
-export type TrafficSummaryChartData = {
-  labels: string[];
-  values: number[];
-  hasActivity: boolean;
-};
-
 export type ServiceClicksChartData = {
   labels: string[];
   fullTitles: string[];
   values: number[];
+  totalClicks: number;
   hasActivity: boolean;
 };
 
@@ -63,27 +54,11 @@ export function buildGalleryChartData(
   return { labels, fullTitles, views, claps, hasActivity };
 }
 
-export function buildTrafficSummaryData(
-  analytics: AdminAnalyticsData | null,
-  totalClaps: number,
-): TrafficSummaryChartData {
-  const homeViews = Math.max(0, analytics?.siteStats.home_views ?? 0);
-  const galeriViews = Math.max(0, analytics?.siteStats.galeri_page_views ?? 0);
-  const claps = Math.max(0, totalClaps);
-  const sifanTours = Math.max(0, analytics?.siteStats.sifan_tours ?? 0);
-  const values = [homeViews, galeriViews, claps, sifanTours];
-
-  return {
-    labels: ["Beranda", "Galeri", "Apresiasi", "Tur Sifan"],
-    values,
-    hasActivity: values.some((value) => value > 0),
-  };
-}
-
 export function buildServiceClicksData(
   rows: readonly ServiceMetricRow[],
   limit = 6,
 ): ServiceClicksChartData {
+  const totalClicks = rows.reduce((sum, row) => sum + Math.max(0, row.clicks), 0);
   const activeRows = rows.filter((row) => row.clicks > 0);
   const hasActivity = activeRows.length > 0;
   const source = (hasActivity ? activeRows : rows).slice(0, limit);
@@ -94,5 +69,5 @@ export function buildServiceClicksData(
   const labels = fullTitles.map((title) => truncateLabel(title, 20));
   const values = source.map((row) => Math.max(0, row.clicks));
 
-  return { labels, fullTitles, values, hasActivity };
+  return { labels, fullTitles, values, totalClicks, hasActivity };
 }

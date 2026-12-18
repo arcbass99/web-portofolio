@@ -17,7 +17,7 @@ export function reorderByIds<T extends SortableRecord>(
   items: readonly T[],
   activeId: number,
   overId: number,
-  step = 10,
+  step = 1,
 ): ReorderResult<T> | null {
   if (activeId === overId) {
     return null;

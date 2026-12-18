@@ -115,7 +115,7 @@ export function ServicesPanel({
                 value={sSortOrder}
                 disabled={saving}
                 onChange={(event) => setSSortOrder(event.target.value)}
-                placeholder="10"
+                placeholder="1"
                 className="w-full bg-[#0b0d0e] border border-white/15 text-white px-3 py-2 rounded-xl type-body outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-400/20 disabled:cursor-not-allowed disabled:opacity-60 transition-all"
               />
             </div>

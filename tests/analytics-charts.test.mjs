@@ -3,7 +3,6 @@ import assert from "node:assert/strict";
 import {
   buildGalleryChartData,
   buildServiceClicksData,
-  buildTrafficSummaryData,
   truncateLabel,
 } from "../lib/analytics-charts.ts";
 
@@ -40,34 +39,18 @@ test("buildGalleryChartData slices top N rows, preserves fullTitles, and detects
   assert.equal(emptyChart.hasActivity, false);
 });
 
-test("buildTrafficSummaryData and buildServiceClicksData map metrics and filter zero clicks when active", () => {
-  const traffic = buildTrafficSummaryData(
-    {
-      redisConfigured: true,
-      siteStats: { home_views: 120, galeri_page_views: 45, sifan_tours: 12 },
-      claps: {},
-      views: {},
-      serviceClicks: {},
-    },
-    30,
-  );
-  assert.deepEqual(traffic.labels, ["Beranda", "Galeri", "Apresiasi", "Tur Sifan"]);
-  assert.deepEqual(traffic.values, [120, 45, 30, 12]);
-  assert.equal(traffic.hasActivity, true);
-
-  const zeroTraffic = buildTrafficSummaryData(null, 0);
-  assert.deepEqual(zeroTraffic.values, [0, 0, 0, 0]);
-  assert.equal(zeroTraffic.hasActivity, false);
-
+test("buildServiceClicksData sums totalClicks and filters zero clicks when active", () => {
   const services = buildServiceClicksData(
     [
       { service: { id: 1, title: "Desain Web" }, clicks: 14 },
-      { service: { id: 2, title: "Konsultasi" }, clicks: 0 },
+      { service: { id: 2, title: "Toko Aki" }, clicks: 5 },
+      { service: { id: 3, title: "Konsultasi" }, clicks: 0 },
     ],
     6,
   );
-  assert.deepEqual(services.fullTitles, ["Desain Web"]);
-  assert.deepEqual(services.values, [14]);
+  assert.deepEqual(services.fullTitles, ["Desain Web", "Toko Aki"]);
+  assert.deepEqual(services.values, [14, 5]);
+  assert.equal(services.totalClicks, 19);
   assert.equal(services.hasActivity, true);
 
   const zeroServices = buildServiceClicksData(
@@ -78,5 +61,6 @@ test("buildTrafficSummaryData and buildServiceClicksData map metrics and filter 
     6,
   );
   assert.equal(zeroServices.fullTitles.length, 2);
+  assert.equal(zeroServices.totalClicks, 0);
   assert.equal(zeroServices.hasActivity, false);
 });

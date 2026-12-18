@@ -67,7 +67,7 @@ export function AdminSidebar({
           {/* Center: Compact Segmented Navigation Tabs */}
           <nav
             aria-label="Navigasi admin"
-            className="flex items-center gap-1 overflow-x-auto no-scrollbar py-0.5 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]"
+            className="flex items-center gap-1 overflow-x-auto lg:overflow-visible no-scrollbar px-2.5 py-2 -my-1.5 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]"
           >
             {menuItems.map((item) => {
               const isActive = activeTab === item.id;
@@ -92,7 +92,7 @@ export function AdminSidebar({
                         stiffness: 420,
                         damping: 32,
                       }}
-                      className="absolute inset-0 rounded-full bg-white shadow-[0_2px_12px_rgba(255,255,255,0.3)]"
+                      className="absolute inset-0 rounded-full bg-white shadow-[0_2px_8px_rgba(255,255,255,0.22)]"
                     />
                   )}
                   <span className="relative z-10 flex items-center gap-1.5">

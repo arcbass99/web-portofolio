@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import {
   ArcElement,
   BarElement,
@@ -16,7 +16,6 @@ import { Bar, Doughnut } from "react-chartjs-2";
 import {
   buildGalleryChartData,
   buildServiceClicksData,
-  buildTrafficSummaryData,
 } from "../../lib/analytics-charts";
 import type {
   AdminAnalyticsData,
@@ -38,8 +37,6 @@ type AnalyticsChartsProps = {
   loading: boolean;
   rankedGallery: Array<{ item: PortfolioItem; claps: number; views: number }>;
   rankedServices: Array<{ service: ServiceItem; clicks: number }>;
-  totalClaps: number;
-  focusRing: string;
 };
 
 const DOUGHNUT_COLORS = [
@@ -65,19 +62,10 @@ export function AnalyticsCharts({
   loading,
   rankedGallery,
   rankedServices,
-  totalClaps,
-  focusRing,
 }: AnalyticsChartsProps) {
-  const [pieMode, setPieMode] = useState<"traffic" | "services">("traffic");
-
   const galleryChart = useMemo(
     () => buildGalleryChartData(rankedGallery, 7),
     [rankedGallery],
-  );
-
-  const trafficChart = useMemo(
-    () => buildTrafficSummaryData(analytics, totalClaps),
-    [analytics, totalClaps],
   );
 
   const servicesChart = useMemo(
@@ -175,29 +163,25 @@ export function AnalyticsCharts({
     [galleryChart.fullTitles],
   );
 
-  const activeDoughnut = pieMode === "traffic" ? trafficChart : servicesChart;
-  const activeFullTitles =
-    pieMode === "traffic" ? trafficChart.labels : servicesChart.fullTitles;
-
   const doughnutData = useMemo(
     () => ({
-      labels: activeDoughnut.labels,
+      labels: servicesChart.labels,
       datasets: [
         {
-          data: activeDoughnut.values,
-          backgroundColor: activeDoughnut.labels.map(
+          data: servicesChart.values,
+          backgroundColor: servicesChart.labels.map(
             (_, idx) => DOUGHNUT_COLORS[idx % DOUGHNUT_COLORS.length],
           ),
           borderColor: "#141619",
           borderWidth: 2,
-          hoverBorderColor: activeDoughnut.labels.map(
+          hoverBorderColor: servicesChart.labels.map(
             (_, idx) => DOUGHNUT_BORDERS[idx % DOUGHNUT_BORDERS.length],
           ),
           hoverOffset: 4,
         },
       ],
     }),
-    [activeDoughnut],
+    [servicesChart],
   );
 
   const doughnutOptions = useMemo<ChartOptions<"doughnut">>(
@@ -229,13 +213,13 @@ export function AnalyticsCharts({
           callbacks: {
             title: (items) => {
               const index = items[0]?.dataIndex ?? 0;
-              return activeFullTitles[index] ?? "";
+              return servicesChart.fullTitles[index] ?? "";
             },
           },
         },
       },
     }),
-    [activeFullTitles],
+    [servicesChart.fullTitles],
   );
 
   const isInitialLoading = loading && !analytics;
@@ -275,63 +259,31 @@ export function AnalyticsCharts({
         </div>
       </div>
 
-      {/* Doughnut Chart: Traffic vs Service Clicks */}
+      {/* Doughnut Chart: Service Clicks */}
       <div className="solid-frost rounded-2xl border border-white/12 bg-[#141619] p-4 shadow-xl flex flex-col">
         <div className="flex items-center justify-between gap-2 pb-3 mb-3 border-b border-white/10">
           <div className="flex items-center gap-2 min-w-0">
             <PieChart size={15} className="text-violet-400 shrink-0" />
             <h2 className="font-heading font-semibold type-body text-white truncate">
-              {pieMode === "traffic" ? "Proporsi Trafik" : "Distribusi Klik Layanan"}
+              Distribusi Klik Layanan
             </h2>
           </div>
-
-          <div
-            role="tablist"
-            aria-label="Mode grafik proporsi"
-            className="inline-flex items-center rounded-full border border-white/10 bg-[#0b0d0e] p-0.5 shrink-0"
-          >
-            <button
-              type="button"
-              role="tab"
-              aria-selected={pieMode === "traffic"}
-              onClick={() => setPieMode("traffic")}
-              className={`rounded-full px-2.5 py-0.5 type-micro font-body font-medium transition-colors cursor-pointer ${focusRing} ${
-                pieMode === "traffic"
-                  ? "bg-white text-[#0b0d0e]"
-                  : "text-white/60 hover:text-white"
-              }`}
-            >
-              Trafik
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={pieMode === "services"}
-              onClick={() => setPieMode("services")}
-              className={`rounded-full px-2.5 py-0.5 type-micro font-body font-medium transition-colors cursor-pointer ${focusRing} ${
-                pieMode === "services"
-                  ? "bg-white text-[#0b0d0e]"
-                  : "text-white/60 hover:text-white"
-              }`}
-            >
-              Layanan
-            </button>
-          </div>
+          <span className="type-caption font-body text-white/45 shrink-0">
+            {servicesChart.totalClicks} klik
+          </span>
         </div>
 
         <div className="relative h-[240px] sm:h-[260px] w-full">
           {isInitialLoading ? (
             <div className="h-full w-full flex items-center justify-center rounded-xl border border-dashed border-white/10 bg-[#0b0d0e]/50">
               <p className="type-body-sm font-body text-white/45">
-                Memuat grafik proporsi...
+                Memuat grafik layanan...
               </p>
             </div>
-          ) : !activeDoughnut.hasActivity ? (
+          ) : !servicesChart.hasActivity ? (
             <div className="h-full w-full flex items-center justify-center rounded-xl border border-dashed border-white/10 bg-[#0b0d0e]/50 px-4 text-center">
               <p className="type-body-sm font-body text-white/50">
-                {pieMode === "traffic"
-                  ? "Belum ada aktivitas kunjungan atau interaksi."
-                  : "Belum ada klik produk atau layanan."}
+                Belum ada klik produk atau layanan.
               </p>
             </div>
           ) : (
