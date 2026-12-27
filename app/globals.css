@@ -223,14 +223,9 @@
   }
 }
 
-.animate-marquee {
-  animation: marquee-scroll 45s linear infinite;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .animate-marquee,
-  .btn-google-cta * {
-    animation: none !important;
+@layer components {
+  .animate-marquee {
+    animation: marquee-scroll 45s linear infinite;
   }
 }
 
