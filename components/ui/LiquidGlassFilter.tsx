@@ -55,15 +55,10 @@ export function LiquidGlassFilter() {
             k4="0"
             result="bevelMap"
           />
-          <feGaussianBlur
-            in="bevelMap"
-            stdDeviation="1"
-            result="smoothBevel"
-          />
           <feDisplacementMap
             in="SourceGraphic"
-            in2="smoothBevel"
-            scale="22"
+            in2="bevelMap"
+            scale="18"
             xChannelSelector="R"
             yChannelSelector="G"
           />

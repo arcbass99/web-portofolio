@@ -127,12 +127,6 @@ export function PublicNavbar({
               onMouseLeave={() => setHoveredNav(null)}
               className="apple-liquid-glass flex items-center rounded-full p-1 gap-0.5"
             >
-              {/* Subtle specular liquid sheen across top */}
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-x-4 top-0 h-[1px] bg-gradient-to-r from-transparent via-white/50 to-transparent"
-              />
-
               {navLinks.map((link) => {
                 const isHovered = hoveredNav === link.id;
                 return (
