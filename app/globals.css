@@ -123,25 +123,75 @@
    Apple Liquid Blur & Google Dark Surface System
    =================================================================== */
 
-/* Apple iOS / VisionOS Liquid Glass Effect */
+/* Apple iOS 26 / VisionOS Optical Liquid Glass Effect */
 .apple-liquid-glass {
   background: linear-gradient(
-    135deg,
-    rgba(255, 255, 255, 0.12) 0%,
-    rgba(255, 255, 255, 0.04) 50%,
+    145deg,
+    rgba(255, 255, 255, 0.14) 0%,
+    rgba(255, 255, 255, 0.04) 42%,
+    rgba(255, 255, 255, 0.02) 64%,
     rgba(255, 255, 255, 0.09) 100%
   );
-  -webkit-backdrop-filter: blur(24px) saturate(190%) brightness(1.06);
-  backdrop-filter: url(#apple-liquid-refraction) blur(22px) saturate(190%) brightness(1.06);
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  -webkit-backdrop-filter: blur(12px) saturate(210%) brightness(1.08);
+  backdrop-filter: blur(12px) saturate(210%) brightness(1.08);
+  border: 1px solid rgba(255, 255, 255, 0.12);
   box-shadow:
-    0 10px 32px -4px rgba(0, 0, 0, 0.55),
-    0 2px 8px rgba(0, 0, 0, 0.3),
-    inset 0 1px 1.5px rgba(255, 255, 255, 0.35),
-    inset 0 -1px 1.5px rgba(255, 255, 255, 0.1),
-    inset 1px 0 1px rgba(255, 255, 255, 0.12);
+    0 12px 34px -6px rgba(0, 0, 0, 0.6),
+    0 2px 10px rgba(0, 0, 0, 0.32),
+    inset 0 1px 1.25px rgba(255, 255, 255, 0.42),
+    inset 0 -1px 1.5px rgba(255, 255, 255, 0.14),
+    inset 1.25px 0 2px rgba(125, 211, 252, 0.18),
+    inset -1.25px 0 2px rgba(251, 191, 36, 0.16);
   position: relative;
   overflow: hidden;
+  isolation: isolate;
+}
+
+.apple-liquid-glass::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.65) 0%,
+    rgba(125, 211, 252, 0.28) 28%,
+    rgba(255, 255, 255, 0.06) 52%,
+    rgba(244, 114, 182, 0.22) 76%,
+    rgba(253, 224, 71, 0.38) 100%
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.apple-liquid-glass::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    120% 55% at 50% 0%,
+    rgba(255, 255, 255, 0.18) 0%,
+    rgba(255, 255, 255, 0.04) 45%,
+    transparent 72%
+  );
+  pointer-events: none;
+  z-index: 0;
+}
+
+@supports (-webkit-tap-highlight-color: black) and (not (-webkit-touch-callout: none)) {
+  .apple-liquid-glass {
+    backdrop-filter: url(#apple-liquid-refraction) blur(4px) saturate(220%) brightness(1.1);
+  }
 }
 
 .liquid-glass {

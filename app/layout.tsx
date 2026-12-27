@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { SITE_URL } from "../lib/constants";
+import { LiquidGlassFilter } from "../components/ui/LiquidGlassFilter";
 import "./globals.css";
 
 const siteUrl = SITE_URL;
@@ -85,7 +86,10 @@ export default function RootLayout({
           href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&family=Google+Sans+Text:wght@400;500;600&display=swap"
         />
       </head>
-      <body className="font-sans antialiased min-h-screen">{children}</body>
+      <body className="font-sans antialiased min-h-screen">
+        <LiquidGlassFilter />
+        {children}
+      </body>
     </html>
   );
 }

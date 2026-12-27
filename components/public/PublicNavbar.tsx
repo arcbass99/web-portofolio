@@ -80,45 +80,11 @@ export function PublicNavbar({
   const profileImageUrl = bannerUrl ? formatMediaUrl(bannerUrl, 80) : "";
 
   return (
-    <>
-      {/* Hidden SVG Filter for Apple-Style Optical Liquid Refraction */}
-      <svg
-        aria-hidden="true"
-        className="pointer-events-none fixed h-0 w-0 opacity-0"
-      >
-        <defs>
-          <filter
-            id="apple-liquid-refraction"
-            x="-20%"
-            y="-20%"
-            width="140%"
-            height="140%"
-            colorInterpolationFilters="sRGB"
-          >
-            <feTurbulence
-              type="fractalNoise"
-              baseFrequency="0.014 0.018"
-              numOctaves="2"
-              seed="4"
-              result="noise"
-            />
-            <feGaussianBlur in="noise" stdDeviation="2.5" result="smoothNoise" />
-            <feDisplacementMap
-              in="SourceGraphic"
-              in2="smoothNoise"
-              scale="5"
-              xChannelSelector="R"
-              yChannelSelector="G"
-            />
-          </filter>
-        </defs>
-      </svg>
-
-      <nav
-        aria-label="Navigasi utama"
-        className="fixed left-0 right-0 z-50 px-4 md:px-8 lg:px-12"
-        style={{ top: "max(0.75rem, env(safe-area-inset-top, 0.75rem))" }}
-      >
+    <nav
+      aria-label="Navigasi utama"
+      className="fixed left-0 right-0 z-50 px-4 md:px-8 lg:px-12"
+      style={{ top: "max(0.75rem, env(safe-area-inset-top, 0.75rem))" }}
+    >
         <div className="mx-auto flex max-w-6xl items-center justify-between">
           {/* Logo: Apple liquid-glass circle transitioning to profile photo */}
           <button
@@ -223,7 +189,6 @@ export function PublicNavbar({
           {/* Desktop spacer for balance */}
           <div className="hidden lg:block h-10 w-10" aria-hidden="true" />
         </div>
-      </nav>
-    </>
+    </nav>
   );
 }
