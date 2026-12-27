@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useMemo } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { ArrowLeft, Film, Image as ImageIcon, Layers, Search, X } from "lucide-react";
 import { PUBLIC_FOCUS_RING } from "../../lib/constants";
@@ -15,7 +16,6 @@ import { notifySifan, trackOncePerSession } from "../../lib/metrics-client";
 import { smoothScrollTo } from "../../lib/smoothScroll";
 import type { PortfolioItem, SocialLink } from "../../types/content";
 import { AmbientAuroraOrb } from "../ui/AmbientAuroraOrb";
-import { CloudCompanion } from "./CloudCompanion";
 import { GalleryCard } from "./GalleryCard";
 import { GalleryDetailModal } from "./GalleryDetailModal";
 import { PublicErrorNotice } from "./PublicErrorNotice";
@@ -23,6 +23,11 @@ import { PublicFooter } from "./PublicFooter";
 import { PublicMenuOverlay } from "./PublicMenuOverlay";
 import { PublicNavbar } from "./PublicNavbar";
 import { useRouter } from "next/navigation";
+
+const CloudCompanion = dynamic(
+  () => import("./CloudCompanion").then((m) => m.CloudCompanion),
+  { ssr: false },
+);
 
 type GalleryArchiveClientProps = {
   items: PortfolioItem[];

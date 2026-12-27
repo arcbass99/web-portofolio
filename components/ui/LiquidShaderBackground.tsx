@@ -132,8 +132,9 @@ export function LiquidShaderBackground() {
     const startTime = Date.now();
 
     const resize = () => {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
+      const scale = 0.5;
+      canvas.width = Math.max(1, Math.floor(window.innerWidth * scale));
+      canvas.height = Math.max(1, Math.floor(window.innerHeight * scale));
       gl.viewport(0, 0, canvas.width, canvas.height);
     };
     

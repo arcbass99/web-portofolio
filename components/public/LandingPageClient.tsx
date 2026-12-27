@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useMemo } from "react";
+import dynamic from "next/dynamic";
 import { PUBLIC_FOCUS_RING } from "../../lib/constants";
 import { resolvePrimaryContact } from "../../lib/contact";
 import { useMediaProtection } from "../../lib/hooks";
@@ -18,11 +19,18 @@ import { PublicFooter } from "./PublicFooter";
 import { PublicMenuOverlay } from "./PublicMenuOverlay";
 import { PublicNavbar } from "./PublicNavbar";
 import { HeroSection } from "./HeroSection";
-import { PortfolioSection } from "./PortfolioSection";
 import { ServicesSection } from "./ServicesSection";
 import { TrackRecordSection } from "./TrackRecordSection";
-import { CloudCompanion } from "./CloudCompanion";
 import { AmbientAuroraOrb } from "../ui/AmbientAuroraOrb";
+
+const CloudCompanion = dynamic(
+  () => import("./CloudCompanion").then((m) => m.CloudCompanion),
+  { ssr: false },
+);
+
+const PortfolioSection = dynamic(() =>
+  import("./PortfolioSection").then((m) => m.PortfolioSection),
+);
 
 type LandingPageClientProps = {
   about: AboutMe | null;
