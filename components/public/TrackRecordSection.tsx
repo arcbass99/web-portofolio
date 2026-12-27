@@ -1,11 +1,13 @@
 "use client";
 
 import Image from "next/image";
-import { useState, useEffect, useRef } from "react";
+import { useCallback, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import type { ReactNode } from "react";
 import { Award, GraduationCap, Users, Maximize2, X } from "lucide-react";
+import { useBodyScrollLock } from "../../lib/hooks";
 import { formatMediaUrl, isGoogleDriveMediaUrl } from "../../lib/media";
+import { HIGHLIGHT_CATEGORY_ORDER, sortByOrder } from "../../lib/reorder";
 import type {
   ProfileHighlight,
   ProfileHighlightCategory,
@@ -14,26 +16,6 @@ import { AmbientAuroraOrb } from "../ui/AmbientAuroraOrb";
 
 type TrackRecordSectionProps = {
   highlights: ProfileHighlight[];
-};
-
-const categoryOrder: ProfileHighlightCategory[] = [
-  "education",
-  "achievement",
-  "leadership",
-  "skill",
-];
-
-const sortByOrder = (items: ProfileHighlight[]) => {
-  return [...items].sort((first, second) => {
-    const firstOrder = first.sort_order ?? 100;
-    const secondOrder = second.sort_order ?? 100;
-
-    if (firstOrder !== secondOrder) {
-      return firstOrder - secondOrder;
-    }
-
-    return first.id - second.id;
-  });
 };
 
 type CatType = "education" | "achievement" | "leadership";
@@ -78,7 +60,7 @@ const categoryGlowGradient: Record<CatType, { top: string; bottom: string }> = {
 };
 
 export function TrackRecordSection({ highlights }: TrackRecordSectionProps) {
-  const grouped = categoryOrder.reduce(
+  const grouped = HIGHLIGHT_CATEGORY_ORDER.reduce(
     (result, category) => {
       result[category] = sortByOrder(
         highlights.filter((highlight) => highlight.category === category),
@@ -99,41 +81,12 @@ export function TrackRecordSection({ highlights }: TrackRecordSectionProps) {
     null,
   );
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
+  const closeExpanded = useCallback(() => setExpandedCategory(null), []);
 
-  useEffect(() => {
-    if (expandedCategory) {
-      const scrollbarWidth =
-        window.innerWidth - document.documentElement.clientWidth;
-      document.body.style.overflow = "hidden";
-      document.body.style.paddingRight = `${scrollbarWidth}px`;
-
-      const navbar = document.querySelector("nav");
-      if (navbar) {
-        const computedStyle = window.getComputedStyle(navbar);
-        const originalPaddingRight = computedStyle.paddingRight;
-        navbar.setAttribute("data-original-pr", originalPaddingRight);
-        navbar.style.paddingRight = `calc(${originalPaddingRight} + ${scrollbarWidth}px)`;
-      }
-    } else {
-      document.body.style.overflow = "";
-      document.body.style.paddingRight = "";
-
-      const navbar = document.querySelector("nav");
-      if (navbar && navbar.hasAttribute("data-original-pr")) {
-        navbar.style.paddingRight =
-          navbar.getAttribute("data-original-pr") || "";
-        navbar.removeAttribute("data-original-pr");
-      }
-    }
-    return () => {
-      document.body.style.overflow = "";
-      document.body.style.paddingRight = "";
-      const navbar = document.querySelector("nav");
-      if (navbar) {
-        navbar.style.paddingRight = "";
-      }
-    };
-  }, [expandedCategory]);
+  useBodyScrollLock(Boolean(expandedCategory), {
+    onEscape: closeExpanded,
+    compensateNavbar: true,
+  });
 
   if (activeCategories.length === 0 && !hasSkills) {
     return null;
@@ -158,21 +111,6 @@ export function TrackRecordSection({ highlights }: TrackRecordSectionProps) {
         className="top-6 right-8 md:right-24 opacity-40"
         duration={20}
       />
-
-      <style>{`
-        @keyframes wavy-marquee {
-          0% { startOffset: 0%; }
-          100% { startOffset: -50%; }
-        }
-        .animate-wavy-marquee {
-          animation: wavy-marquee 40s linear infinite;
-        }
-        @supports not (startOffset: 0%) {
-          .animate-wavy-marquee {
-            animation: none;
-          }
-        }
-      `}</style>
 
       {/* Standardized Section Header */}
       <div className="max-w-6xl mx-auto px-6 lg:px-12 relative z-10">
@@ -382,6 +320,9 @@ export function TrackRecordSection({ highlights }: TrackRecordSectionProps) {
               onClick={() => setExpandedCategory(null)}
             />
             <motion.div
+              role="dialog"
+              aria-modal="true"
+              aria-label={`Detail kategori ${categoryConfig[expandedCategory].title}`}
               initial={{ opacity: 0, scale: 0.95, y: 12 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.96, y: 8 }}
@@ -486,11 +427,7 @@ export function TrackRecordSection({ highlights }: TrackRecordSectionProps) {
                 fontFamily="Google Sans Text, system-ui, sans-serif"
                 className="uppercase tracking-widest"
               >
-                <textPath
-                  href="#curve"
-                  startOffset="0"
-                  className="animate-wavy-marquee"
-                >
+                <textPath href="#curve" startOffset="0">
                   <animate
                     attributeName="startOffset"
                     from="0%"

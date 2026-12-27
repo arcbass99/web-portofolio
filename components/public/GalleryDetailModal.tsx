@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUpRight, X } from "lucide-react";
+import { useBodyScrollLock } from "../../lib/hooks";
 import {
   formatMediaUrl,
   formatVideoEmbedUrl,
@@ -29,50 +30,7 @@ export function GalleryDetailModal({
   onClapCountChange,
 }: GalleryDetailModalProps) {
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
-  useEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        onClose();
-      }
-    };
-
-    if (item) {
-      const scrollbarWidth =
-        window.innerWidth - document.documentElement.clientWidth;
-      document.body.style.overflow = "hidden";
-      document.body.style.paddingRight = `${scrollbarWidth}px`;
-
-      const navbar = document.querySelector("nav");
-      if (navbar) {
-        const computedStyle = window.getComputedStyle(navbar);
-        const originalPaddingRight = computedStyle.paddingRight;
-        navbar.setAttribute("data-original-pr", originalPaddingRight);
-        navbar.style.paddingRight = `calc(${originalPaddingRight} + ${scrollbarWidth}px)`;
-      }
-
-      window.addEventListener("keydown", handleKeyDown);
-    } else {
-      document.body.style.overflow = "";
-      document.body.style.paddingRight = "";
-
-      const navbar = document.querySelector("nav");
-      if (navbar && navbar.hasAttribute("data-original-pr")) {
-        navbar.style.paddingRight =
-          navbar.getAttribute("data-original-pr") || "";
-        navbar.removeAttribute("data-original-pr");
-      }
-    }
-
-    return () => {
-      document.body.style.overflow = "";
-      document.body.style.paddingRight = "";
-      const navbar = document.querySelector("nav");
-      if (navbar) {
-        navbar.style.paddingRight = "";
-      }
-      window.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [item, onClose]);
+  useBodyScrollLock(Boolean(item), { onEscape: onClose, compensateNavbar: true });
 
   return (
     <AnimatePresence>

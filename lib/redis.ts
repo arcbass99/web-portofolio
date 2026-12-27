@@ -219,7 +219,7 @@ export async function getAdminAnalytics(): Promise<AdminAnalyticsData> {
   } catch (error) {
     console.error("Redis getAdminAnalytics error:", error);
     return {
-      redisConfigured: false,
+      redisConfigured: true,
       siteStats: emptyStats,
       claps: {},
       views: {},

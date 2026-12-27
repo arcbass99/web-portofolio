@@ -41,7 +41,11 @@ async function getGaleriPageData(): Promise<GaleriPageData> {
         getPublicClaps(),
       ]);
 
+    if (aboutRes.error) throw aboutRes.error;
+    if (socialRes.error) throw socialRes.error;
     if (portRes.error) throw portRes.error;
+    if (servCountRes.error) throw servCountRes.error;
+    if (hlCountRes.error) throw hlCountRes.error;
 
     const about = aboutRes.data as Pick<AboutMe, "banner_url"> | null;
 

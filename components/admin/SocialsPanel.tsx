@@ -175,6 +175,7 @@ export function SocialsPanel({
                 <div className="flex items-center gap-0.5 shrink-0">
                   <button
                     type="button"
+                    disabled={saving}
                     onClick={() => onEditSocial(social)}
                     className={`rounded-lg text-white/50 hover:text-blue-300 hover:bg-white/5 transition-colors disabled:cursor-not-allowed disabled:opacity-40 p-1.5 ${focusRing}`}
                     aria-label={`Edit ${social.title || "link sosial"}`}
@@ -184,8 +185,9 @@ export function SocialsPanel({
 
                   <button
                     type="button"
+                    disabled={saving}
                     onClick={() => onDeleteSocial(social)}
-                    className={`rounded-lg text-white/50 hover:text-red-400 hover:bg-red-500/10 p-1.5 transition-colors ${focusRing}`}
+                    className={`rounded-lg text-white/50 hover:text-red-400 hover:bg-red-500/10 p-1.5 transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${focusRing}`}
                     aria-label={`Hapus ${social.title || "link sosial"}`}
                   >
                     <Trash2 size={14} />

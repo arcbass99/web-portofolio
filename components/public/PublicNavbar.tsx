@@ -5,6 +5,7 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { Menu, ArrowUpRight } from "lucide-react";
+import { getPublicNavItems } from "../../lib/constants";
 import { smoothScrollToId, smoothScrollTo, smoothScrollToElement } from "../../lib/smoothScroll";
 import { formatMediaUrl, isGoogleDriveMediaUrl } from "../../lib/media";
 import { GoogleCtaButton } from "../ui/GoogleCtaButton";
@@ -30,16 +31,7 @@ export function PublicNavbar({
   const [showPhoto, setShowPhoto] = useState(false);
   const [hoveredNav, setHoveredNav] = useState<string | null>(null);
 
-  const navLinks = [
-    { label: "Profil", id: "home" },
-    ...(highlightsCount > 0 || currentPage === "galeri"
-      ? [{ label: "Track Record", id: "track-record" }]
-      : []),
-    { label: "Galeri", id: "galeri" },
-    ...(servicesCount > 0 || currentPage === "galeri"
-      ? [{ label: "Layanan", id: "services" }]
-      : []),
-  ];
+  const navLinks = getPublicNavItems(highlightsCount, servicesCount, currentPage);
 
   // Track scroll position to show/hide profile photo
   useEffect(() => {

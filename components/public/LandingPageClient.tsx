@@ -3,6 +3,7 @@
 import { useState, useEffect, useMemo } from "react";
 import { PUBLIC_FOCUS_RING } from "../../lib/constants";
 import { resolvePrimaryContact } from "../../lib/contact";
+import { useMediaProtection } from "../../lib/hooks";
 import { trackOncePerSession } from "../../lib/metrics-client";
 import { smoothScrollToId, smoothScrollTo } from "../../lib/smoothScroll";
 import type {
@@ -50,28 +51,7 @@ export function LandingPageClient({
     trackOncePerSession("pv_home", { type: "pageview", page: "home" });
   }, []);
 
-  useEffect(() => {
-    const mediaTags = new Set(["IMG", "VIDEO", "CANVAS", "IFRAME"]);
-    const handleContextMenu = (e: MouseEvent) => {
-      const target = e.target as HTMLElement;
-      if (mediaTags.has(target.tagName)) {
-        e.preventDefault();
-      }
-    };
-    const handleDragStart = (e: DragEvent) => {
-      const target = e.target as HTMLElement;
-      if (mediaTags.has(target.tagName)) {
-        e.preventDefault();
-      }
-    };
-
-    document.addEventListener("contextmenu", handleContextMenu);
-    document.addEventListener("dragstart", handleDragStart);
-    return () => {
-      document.removeEventListener("contextmenu", handleContextMenu);
-      document.removeEventListener("dragstart", handleDragStart);
-    };
-  }, []);
+  useMediaProtection();
 
   // Handle URL hash navigation on mount (including legacy #portfolio alias)
   useEffect(() => {
@@ -101,11 +81,10 @@ export function LandingPageClient({
     }, 100);
   };
 
-  const {
-    href: contactHref,
-    label: contactLabel,
-    isExternal: isExternalContact,
-  } = resolvePrimaryContact(socials, "#track-record");
+  const { href: contactHref, label: contactLabel } = resolvePrimaryContact(
+    socials,
+    "#track-record",
+  );
 
   const sifanContext = useMemo(
     () => ({
@@ -161,10 +140,8 @@ export function LandingPageClient({
           <HeroSection
             about={about}
             socials={socials}
-            portfolioCount={totalGalleryCount}
             contactHref={contactHref}
             contactLabel={contactLabel}
-            isExternalContact={isExternalContact}
             focusRing={focusRing}
           />
         </div>
@@ -196,7 +173,6 @@ export function LandingPageClient({
           <PublicFooter
             contactHref={contactHref}
             contactLabel={contactLabel}
-            isExternalContact={isExternalContact}
             focusRing={focusRing}
           />
         </div>

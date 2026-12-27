@@ -1,3 +1,5 @@
+import type { ProfileHighlight, ProfileHighlightCategory } from "../types/content";
+
 export type SortableRecord = {
   id: number;
   sort_order: number | null;
@@ -12,6 +14,58 @@ export type ReorderResult<T extends SortableRecord> = {
   reordered: T[];
   patches: SortOrderPatch[];
 };
+
+export const HIGHLIGHT_CATEGORY_ORDER: readonly ProfileHighlightCategory[] = [
+  "education",
+  "achievement",
+  "leadership",
+  "skill",
+];
+
+const HIGHLIGHT_CATEGORY_RANK: Record<ProfileHighlightCategory, number> = {
+  education: 1,
+  achievement: 2,
+  leadership: 3,
+  skill: 4,
+};
+
+export function sortByOrder<T extends SortableRecord>(
+  items: readonly T[],
+  tieBreaker: "asc" | "desc" = "asc",
+): T[] {
+  return [...items].sort((first, second) => {
+    const firstOrder = first.sort_order ?? 100;
+    const secondOrder = second.sort_order ?? 100;
+
+    if (firstOrder !== secondOrder) {
+      return firstOrder - secondOrder;
+    }
+
+    return tieBreaker === "desc" ? second.id - first.id : first.id - second.id;
+  });
+}
+
+export function sortProfileHighlights(
+  items: readonly ProfileHighlight[],
+): ProfileHighlight[] {
+  return [...items].sort((first, second) => {
+    const firstCategory = HIGHLIGHT_CATEGORY_RANK[first.category] ?? 99;
+    const secondCategory = HIGHLIGHT_CATEGORY_RANK[second.category] ?? 99;
+
+    if (firstCategory !== secondCategory) {
+      return firstCategory - secondCategory;
+    }
+
+    const firstOrder = first.sort_order ?? 100;
+    const secondOrder = second.sort_order ?? 100;
+
+    if (firstOrder !== secondOrder) {
+      return firstOrder - secondOrder;
+    }
+
+    return first.id - second.id;
+  });
+}
 
 export function reorderByIds<T extends SortableRecord>(
   items: readonly T[],

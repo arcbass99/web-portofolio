@@ -38,6 +38,8 @@ export default function AdminLogin() {
             router.replace("/admin");
             return;
           }
+        } catch {
+          // Fall back to showing the login form when session check fails
         } finally {
           if (!isCancelled && shouldShowLoginForm) {
             setCheckingSession(false);

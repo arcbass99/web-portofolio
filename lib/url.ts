@@ -1,14 +1,20 @@
+export const isProtocolUrl = (url?: string | null): boolean =>
+  Boolean(url && (url.startsWith("mailto:") || url.startsWith("tel:")));
+
+export const isExternalHref = (url?: string | null): boolean =>
+  Boolean(
+    url &&
+      (url.startsWith("http://") ||
+        url.startsWith("https://") ||
+        isProtocolUrl(url)),
+  );
+
 export const normalizeExternalUrl = (url: string) => {
   const trimmedUrl = url.trim();
 
   if (!trimmedUrl) return "";
 
-  if (
-    trimmedUrl.startsWith("http://") ||
-    trimmedUrl.startsWith("https://") ||
-    trimmedUrl.startsWith("mailto:") ||
-    trimmedUrl.startsWith("tel:")
-  ) {
+  if (isExternalHref(trimmedUrl)) {
     return trimmedUrl;
   }
 

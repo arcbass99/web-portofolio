@@ -38,10 +38,16 @@ import {
   updateProfileHighlight,
   updateService,
   updateSocial,
+  type SortableTable,
 } from "../../lib/admin-data";
 import { ADMIN_FOCUS_RING } from "../../lib/constants";
 import { getErrorMessage } from "../../lib/errors";
-import { reorderByIds } from "../../lib/reorder";
+import {
+  reorderByIds,
+  sortByOrder,
+  sortProfileHighlights,
+  type SortableRecord,
+} from "../../lib/reorder";
 import { isValidExternalUrl, normalizeExternalUrl } from "../../lib/url";
 import type {
   ActiveTab,
@@ -231,58 +237,11 @@ export default function AdminDashboard() {
     }
   };
 
-  const sortPortfoliosByOrder = (items: PortfolioItem[]) => {
-    return [...items].sort((first, second) => {
-      const firstOrder = first.sort_order ?? 100;
-      const secondOrder = second.sort_order ?? 100;
-
-      if (firstOrder !== secondOrder) {
-        return firstOrder - secondOrder;
-      }
-
-      return second.id - first.id;
-    });
-  };
-
-  const sortServicesByOrder = (items: ServiceItem[]) => {
-    return [...items].sort((first, second) => {
-      const firstOrder = first.sort_order ?? 100;
-      const secondOrder = second.sort_order ?? 100;
-
-      if (firstOrder !== secondOrder) {
-        return firstOrder - secondOrder;
-      }
-
-      return first.id - second.id;
-    });
-  };
-
-  const sortHighlightsByOrder = (items: ProfileHighlight[]) => {
-    const categoryOrder: Record<ProfileHighlightCategory, number> = {
-      education: 1,
-      achievement: 2,
-      leadership: 3,
-      skill: 4,
-    };
-
-    return [...items].sort((first, second) => {
-      const firstCategory = categoryOrder[first.category] ?? 99;
-      const secondCategory = categoryOrder[second.category] ?? 99;
-
-      if (firstCategory !== secondCategory) {
-        return firstCategory - secondCategory;
-      }
-
-      const firstOrder = first.sort_order ?? 100;
-      const secondOrder = second.sort_order ?? 100;
-
-      if (firstOrder !== secondOrder) {
-        return firstOrder - secondOrder;
-      }
-
-      return first.id - second.id;
-    });
-  };
+  const sortPortfoliosByOrder = (items: PortfolioItem[]) =>
+    sortByOrder(items, "desc");
+  const sortServicesByOrder = (items: ServiceItem[]) =>
+    sortByOrder(items, "asc");
+  const sortHighlightsByOrder = sortProfileHighlights;
 
   const resetSocialForm = () => {
     setNewSocialTitle("");
@@ -676,135 +635,118 @@ export default function AdminDashboard() {
     setNotice(null);
   };
 
-  const handleReorderPortfolios = async (activeId: number, overId: number) => {
+  const runOptimisticReorder = async <T extends SortableRecord>({
+    table,
+    label,
+    sourceItems,
+    activeId,
+    overId,
+    currentItems,
+    setItems,
+    editingId,
+    currentSortOrder,
+    setSortOrder,
+    mergeReordered,
+  }: {
+    table: SortableTable;
+    label: string;
+    sourceItems: T[];
+    activeId: number;
+    overId: number;
+    currentItems: T[];
+    setItems: Dispatch<SetStateAction<T[]>>;
+    editingId: number | null;
+    currentSortOrder: string;
+    setSortOrder: Dispatch<SetStateAction<string>>;
+    mergeReordered?: (reordered: T[]) => T[];
+  }) => {
     if (saving) return;
 
-    const result = reorderByIds(portfolios, activeId, overId);
+    const result = reorderByIds(sourceItems, activeId, overId);
     if (!result) return;
 
-    const previous = portfolios;
-    const previousSortOrder = pSortOrder;
-    setPortfolios(result.reordered);
+    const nextItems = mergeReordered
+      ? mergeReordered(result.reordered)
+      : result.reordered;
+    setItems(nextItems);
 
-    if (editingPortfolioId !== null) {
-      const updated = result.reordered.find(
-        (item) => item.id === editingPortfolioId,
-      );
+    if (editingId !== null) {
+      const updated = result.reordered.find((item) => item.id === editingId);
       if (updated && updated.sort_order !== null) {
-        setPSortOrder(String(updated.sort_order));
+        setSortOrder(String(updated.sort_order));
       }
     }
 
     setSaving(true);
     try {
-      await updateAdminSortOrders("portfolio", result.patches);
-      showNotice("success", "Urutan galeri berhasil diperbarui.");
+      await updateAdminSortOrders(table, result.patches);
+      showNotice("success", `Urutan ${label} berhasil diperbarui.`);
     } catch (error) {
-      setPortfolios(previous);
-      if (editingPortfolioId !== null) {
-        setPSortOrder(previousSortOrder);
+      setItems(currentItems);
+      if (editingId !== null) {
+        setSortOrder(currentSortOrder);
       }
       showNotice(
         "error",
-        `Gagal memperbarui urutan galeri: ${getErrorMessage(error)}`,
+        `Gagal memperbarui urutan ${label}: ${getErrorMessage(error)}`,
       );
     } finally {
       setSaving(false);
     }
   };
 
-  const handleReorderServices = async (activeId: number, overId: number) => {
-    if (saving) return;
+  const handleReorderPortfolios = (activeId: number, overId: number) =>
+    runOptimisticReorder({
+      table: "portfolio",
+      label: "galeri",
+      sourceItems: portfolios,
+      activeId,
+      overId,
+      currentItems: portfolios,
+      setItems: setPortfolios,
+      editingId: editingPortfolioId,
+      currentSortOrder: pSortOrder,
+      setSortOrder: setPSortOrder,
+    });
 
-    const result = reorderByIds(services, activeId, overId);
-    if (!result) return;
+  const handleReorderServices = (activeId: number, overId: number) =>
+    runOptimisticReorder({
+      table: "services",
+      label: "produk",
+      sourceItems: services,
+      activeId,
+      overId,
+      currentItems: services,
+      setItems: setServices,
+      editingId: editingServiceId,
+      currentSortOrder: sSortOrder,
+      setSortOrder: setSSortOrder,
+    });
 
-    const previous = services;
-    const previousSortOrder = sSortOrder;
-    setServices(result.reordered);
-
-    if (editingServiceId !== null) {
-      const updated = result.reordered.find(
-        (item) => item.id === editingServiceId,
-      );
-      if (updated && updated.sort_order !== null) {
-        setSSortOrder(String(updated.sort_order));
-      }
-    }
-
-    setSaving(true);
-    try {
-      await updateAdminSortOrders("services", result.patches);
-      showNotice("success", "Urutan produk berhasil diperbarui.");
-    } catch (error) {
-      setServices(previous);
-      if (editingServiceId !== null) {
-        setSSortOrder(previousSortOrder);
-      }
-      showNotice(
-        "error",
-        `Gagal memperbarui urutan produk: ${getErrorMessage(error)}`,
-      );
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  const handleReorderHighlights = async (
+  const handleReorderHighlights = (
     category: ProfileHighlightCategory,
     activeId: number,
     overId: number,
-  ) => {
-    if (saving) return;
-
-    const categoryItems = [...highlights]
-      .filter((item) => item.category === category)
-      .sort((first, second) => {
-        const firstOrder = first.sort_order ?? 100;
-        const secondOrder = second.sort_order ?? 100;
-        if (firstOrder !== secondOrder) {
-          return firstOrder - secondOrder;
-        }
-        return first.id - second.id;
-      });
-
-    const result = reorderByIds(categoryItems, activeId, overId);
-    if (!result) return;
-
-    const previous = highlights;
-    const previousSortOrder = hSortOrder;
-    const nextHighlights = sortHighlightsByOrder([
-      ...highlights.filter((item) => item.category !== category),
-      ...result.reordered,
-    ]);
-    setHighlights(nextHighlights);
-
-    if (editingHighlightId !== null) {
-      const updated = result.reordered.find(
-        (item) => item.id === editingHighlightId,
-      );
-      if (updated && updated.sort_order !== null) {
-        setHSortOrder(String(updated.sort_order));
-      }
-    }
-
-    setSaving(true);
-    try {
-      await updateAdminSortOrders("profile_highlights", result.patches);
-      showNotice("success", "Urutan track record berhasil diperbarui.");
-    } catch (error) {
-      setHighlights(previous);
-      if (editingHighlightId !== null) {
-        setHSortOrder(previousSortOrder);
-      }
-      showNotice(
-        "error",
-        `Gagal memperbarui urutan track record: ${getErrorMessage(error)}`,
-      );
-    } finally {
-      setSaving(false);
-    }
-  };
+  ) =>
+    runOptimisticReorder({
+      table: "profile_highlights",
+      label: "track record",
+      sourceItems: sortByOrder(
+        highlights.filter((item) => item.category === category),
+      ),
+      activeId,
+      overId,
+      currentItems: highlights,
+      setItems: setHighlights,
+      editingId: editingHighlightId,
+      currentSortOrder: hSortOrder,
+      setSortOrder: setHSortOrder,
+      mergeReordered: (reordered) =>
+        sortHighlightsByOrder([
+          ...highlights.filter((item) => item.category !== category),
+          ...reordered,
+        ]),
+    });
 
   const deleteItem = async <T extends ItemWithId>(
     table: EditableTable,

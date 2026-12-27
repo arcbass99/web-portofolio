@@ -1,6 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { reorderByIds } from "../lib/reorder.ts";
+import {
+  reorderByIds,
+  sortByOrder,
+  sortProfileHighlights,
+} from "../lib/reorder.ts";
 
 test("reorderByIds moves item forward, assigns 1/2/3/4, and returns only changed patches", () => {
   const items = [
@@ -61,4 +65,37 @@ test("reorderByIds returns null for identical ids or unknown ids", () => {
   assert.equal(reorderByIds(items, 1, 1), null);
   assert.equal(reorderByIds(items, 99, 1), null);
   assert.equal(reorderByIds(items, 1, 99), null);
+});
+
+test("sortByOrder sorts by sort_order with default 100 and respects tieBreaker", () => {
+  const items = [
+    { id: 1, sort_order: null },
+    { id: 3, sort_order: 2 },
+    { id: 2, sort_order: 2 },
+    { id: 4, sort_order: 100 },
+  ];
+
+  assert.deepEqual(
+    sortByOrder(items, "asc").map((i) => i.id),
+    [2, 3, 1, 4],
+  );
+  assert.deepEqual(
+    sortByOrder(items, "desc").map((i) => i.id),
+    [3, 2, 4, 1],
+  );
+});
+
+test("sortProfileHighlights groups by category order then sort_order then id", () => {
+  const highlights = [
+    { id: 1, category: "skill", sort_order: 1 },
+    { id: 2, category: "leadership", sort_order: 2 },
+    { id: 3, category: "education", sort_order: 5 },
+    { id: 4, category: "achievement", sort_order: 1 },
+    { id: 5, category: "leadership", sort_order: 1 },
+  ];
+
+  assert.deepEqual(
+    sortProfileHighlights(highlights).map((h) => h.id),
+    [3, 4, 5, 2, 1],
+  );
 });

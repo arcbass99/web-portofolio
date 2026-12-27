@@ -2,18 +2,6 @@
 @import "tailwindcss";
 
 @theme {
-  /* Admin colors — preserved for compatibility */
-  --color-electric-iris: #533afd;
-  --color-midnight-ink: #061b31;
-  --color-steel: #50617a;
-  --color-slate: #64748d;
-  --color-pewter: #7d8ba4;
-  --color-mist: #e5edf5;
-  --color-snow: #f8fafd;
-  --color-paper: #ffffff;
-  --color-ember: #ff6118;
-  --color-dawn-bloom: #f72df3;
-
   /* Font stacks — Google Sans */
   --font-sans: "Google Sans Text", "Google Sans", system-ui, -apple-system, sans-serif;
   --font-heading: "Google Sans", system-ui, -apple-system, sans-serif;
@@ -23,10 +11,6 @@
   --radius-sm: 8px;
   --radius-md: 12px;
   --radius-lg: 16px;
-
-  /* Shadows */
-  --shadow-mockup: rgba(0, 0, 0, 0.2) 0px 0px 32px 8px;
-  --shadow-dropdown: rgba(50, 50, 93, 0.12) 0px 16px 32px 0px;
 }
 
 :root {
@@ -171,16 +155,6 @@
   overflow: hidden;
 }
 
-.liquid-glass-strong {
-  background: rgba(255, 255, 255, 0.05);
-  -webkit-backdrop-filter: blur(32px) saturate(180%);
-  backdrop-filter: blur(32px) saturate(180%);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.14);
-  position: relative;
-  overflow: hidden;
-}
-
 /* Solid Frost: Opaque, non-see-through surface with luxury frosted rim */
 .solid-frost {
   background: #141619;
@@ -240,20 +214,22 @@
   }
 }
 
-@keyframes aurora-3 {
-  0%,
-  100% {
-    transform: translate(0, 0) scale(1);
+@keyframes marquee-scroll {
+  0% {
+    transform: translateX(0);
   }
-  50% {
-    transform: translate(3vw, 6vh) scale(1.12);
+  100% {
+    transform: translateX(-50%);
   }
 }
 
+.animate-marquee {
+  animation: marquee-scroll 45s linear infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .hero-aurora-orb,
-  .btn-google-cta::before,
-  .btn-google-cta::after {
+  .animate-marquee,
+  .btn-google-cta * {
     animation: none !important;
   }
 }

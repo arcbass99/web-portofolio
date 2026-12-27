@@ -17,6 +17,8 @@ import {
   getGreeting,
 } from "../components/public/sifanData.ts";
 import { clampScrollTarget } from "../lib/smoothScroll.ts";
+import { isExternalHref, isProtocolUrl } from "../lib/url.ts";
+import { resolvePrimaryContact } from "../lib/contact.ts";
 
 const sampleItems = [
   {
@@ -255,4 +257,46 @@ test("clampScrollTarget keeps programmatic scroll within document bounds", () =>
   assert.equal(clampScrollTarget(920, 1800), 920);
   assert.equal(clampScrollTarget(Number.NaN, 1800), 0);
   assert.equal(clampScrollTarget(500, -100), 0);
+});
+
+test("isProtocolUrl and isExternalHref classify hrefs accurately", () => {
+  assert.equal(isProtocolUrl("mailto:test@example.com"), true);
+  assert.equal(isProtocolUrl("tel:+628123"), true);
+  assert.equal(isProtocolUrl("https://example.com"), false);
+  assert.equal(isProtocolUrl(null), false);
+
+  assert.equal(isExternalHref("https://example.com"), true);
+  assert.equal(isExternalHref("http://example.com"), true);
+  assert.equal(isExternalHref("mailto:a@b.com"), true);
+  assert.equal(isExternalHref("/galeri"), false);
+  assert.equal(isExternalHref("#track-record"), false);
+});
+
+test("resolvePrimaryContact prioritizes WhatsApp over Email over Instagram and falls back", () => {
+  assert.deepEqual(resolvePrimaryContact([], "#track-record"), {
+    href: "#track-record",
+    label: "Jelajahi Profil",
+    isExternal: false,
+  });
+
+  const contacts = [
+    { id: 1, title: "Instagram", url: "https://instagram.com/imnafis" },
+    { id: 2, title: "Email", url: "mailto:hi@imnafis.id" },
+  ];
+  assert.deepEqual(resolvePrimaryContact(contacts), {
+    href: "mailto:hi@imnafis.id",
+    label: "Kirim Email",
+    isExternal: true,
+  });
+
+  const withWa = [
+    ...contacts,
+    { id: 3, title: "LinkedIn", url: "https://linkedin.com/in/nafis" },
+    { id: 4, title: "Chat", url: "https://wa.me/628123" },
+  ];
+  assert.deepEqual(resolvePrimaryContact(withWa), {
+    href: "https://wa.me/628123",
+    label: "Hubungi via WhatsApp",
+    isExternal: true,
+  });
 });

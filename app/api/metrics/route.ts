@@ -4,18 +4,10 @@ import {
   incrementMetricField,
   recordClapBatch,
 } from "../../../lib/redis";
+import { getClientIp } from "../../../lib/request";
 import { metricsEventSchema } from "../../../lib/validations";
 
 const BOT_UA_PATTERN = /bot|crawl|spider|slurp|headless|lighthouse|bingpreview/i;
-
-function getClientIp(request: NextRequest): string {
-  const forwarded = request.headers.get("x-forwarded-for");
-  if (forwarded) {
-    const first = forwarded.split(",")[0]?.trim();
-    if (first) return first;
-  }
-  return request.headers.get("x-real-ip") ?? "127.0.0.1";
-}
 
 export async function POST(request: NextRequest) {
   const userAgent = request.headers.get("user-agent") ?? "";

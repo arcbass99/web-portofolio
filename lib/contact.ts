@@ -6,7 +6,9 @@ export type PrimaryContactInfo = {
   isExternal: boolean;
 };
 
-const getContactPriority = (social: SocialLink): number => {
+const classifyContact = (
+  social: SocialLink,
+): { priority: number; label: string } => {
   const title = social.title?.toLowerCase() || "";
   const url = social.url?.toLowerCase() || "";
 
@@ -15,7 +17,7 @@ const getContactPriority = (social: SocialLink): number => {
     title.includes("wa") ||
     url.includes("wa.me")
   ) {
-    return 1;
+    return { priority: 1, label: "Hubungi via WhatsApp" };
   }
 
   if (
@@ -23,14 +25,14 @@ const getContactPriority = (social: SocialLink): number => {
     title.includes("mail") ||
     url.includes("mailto:")
   ) {
-    return 2;
+    return { priority: 2, label: "Kirim Email" };
   }
 
   if (title.includes("instagram") || title.includes("ig")) {
-    return 3;
+    return { priority: 3, label: "Hubungi via Instagram" };
   }
 
-  return 10;
+  return { priority: 10, label: "Hubungi Saya" };
 };
 
 /**
@@ -40,38 +42,19 @@ export function resolvePrimaryContact(
   socials: SocialLink[],
   fallbackHref = "#track-record",
 ): PrimaryContactInfo {
-  const primaryContact =
-    [...socials]
-      .filter((social) => Boolean(social.url))
-      .sort(
-        (first, second) =>
-          getContactPriority(first) - getContactPriority(second),
-      )[0] || null;
+  const ranked = socials
+    .filter((social) => Boolean(social.url))
+    .map((social) => ({ social, meta: classifyContact(social) }))
+    .sort((first, second) => first.meta.priority - second.meta.priority);
 
-  const contactTitle = primaryContact?.title?.toLowerCase() || "";
-  const contactUrl = primaryContact?.url?.toLowerCase() || "";
-  const isWhatsappContact =
-    contactTitle.includes("whatsapp") ||
-    contactTitle.includes("wa") ||
-    contactUrl.includes("wa.me");
-  const isEmailContact =
-    contactTitle.includes("email") ||
-    contactTitle.includes("mail") ||
-    contactUrl.includes("mailto:");
-  const isInstagramContact =
-    contactTitle.includes("instagram") || contactTitle.includes("ig");
+  const best = ranked[0];
+  if (!best) {
+    return { href: fallbackHref, label: "Jelajahi Profil", isExternal: false };
+  }
 
-  const href = primaryContact?.url || fallbackHref;
-  const isExternal = Boolean(primaryContact?.url);
-  const label = primaryContact
-    ? isWhatsappContact
-      ? "Hubungi via WhatsApp"
-      : isEmailContact
-        ? "Kirim Email"
-        : isInstagramContact
-          ? "Hubungi via Instagram"
-          : "Hubungi Saya"
-    : "Jelajahi Profil";
-
-  return { href, label, isExternal };
+  return {
+    href: best.social.url!,
+    label: best.meta.label,
+    isExternal: true,
+  };
 }

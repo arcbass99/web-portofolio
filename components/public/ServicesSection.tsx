@@ -5,6 +5,7 @@ import { motion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 import { formatMediaUrl, isGoogleDriveMediaUrl } from "../../lib/media";
 import { notifySifan, trackOncePerSession } from "../../lib/metrics-client";
+import { isExternalHref, isProtocolUrl } from "../../lib/url";
 import type { ServiceItem } from "../../types/content";
 import { AmbientAuroraOrb } from "../ui/AmbientAuroraOrb";
 
@@ -50,18 +51,8 @@ export function ServicesSection({
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mt-8">
           {services.map((service, index) => {
-            const isExternal = Boolean(
-              service.target_url &&
-                (service.target_url.startsWith("http://") ||
-                  service.target_url.startsWith("https://") ||
-                  service.target_url.startsWith("mailto:") ||
-                  service.target_url.startsWith("tel:")),
-            );
-            const isProtocolLink = Boolean(
-              service.target_url &&
-                (service.target_url.startsWith("mailto:") ||
-                  service.target_url.startsWith("tel:")),
-            );
+            const isExternal = isExternalHref(service.target_url);
+            const isProtocolLink = isProtocolUrl(service.target_url);
 
             return (
               <motion.div

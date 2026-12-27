@@ -5,6 +5,7 @@
 import { useState, type Dispatch, type SetStateAction } from "react";
 import { Pencil, Trash2 } from "lucide-react";
 import { formatMediaUrl } from "../../lib/media";
+import { HIGHLIGHT_CATEGORY_ORDER, sortByOrder } from "../../lib/reorder";
 import type {
   ProfileHighlight,
   ProfileHighlightCategory,
@@ -47,26 +48,6 @@ const categoryLabels: Record<ProfileHighlightCategory, string> = {
   skill: "Keahlian Inti",
 };
 
-const categoryOrder: ProfileHighlightCategory[] = [
-  "education",
-  "achievement",
-  "leadership",
-  "skill",
-];
-
-const sortHighlights = (items: ProfileHighlight[]) => {
-  return [...items].sort((first, second) => {
-    const firstOrder = first.sort_order ?? 100;
-    const secondOrder = second.sort_order ?? 100;
-
-    if (firstOrder !== secondOrder) {
-      return firstOrder - secondOrder;
-    }
-
-    return first.id - second.id;
-  });
-};
-
 export function TrackRecordPanel({
   editingHighlightId,
   focusRing,
@@ -99,12 +80,12 @@ export function TrackRecordPanel({
     ? formatMediaUrl(hImageUrl.trim(), 256)
     : "";
 
-  const groupedHighlights = categoryOrder
+  const groupedHighlights = HIGHLIGHT_CATEGORY_ORDER
     .filter((cat) => filterCategory === "all" || filterCategory === cat)
     .map((category) => ({
       category,
       label: categoryLabels[category],
-      items: sortHighlights(
+      items: sortByOrder(
         highlights.filter((highlight) => highlight.category === category),
       ),
     }));
@@ -135,7 +116,7 @@ export function TrackRecordPanel({
           >
             Semua ({highlights.length})
           </button>
-          {categoryOrder.map((cat) => {
+          {HIGHLIGHT_CATEGORY_ORDER.map((cat) => {
             const count = highlights.filter((h) => h.category === cat).length;
             return (
               <button
@@ -191,7 +172,7 @@ export function TrackRecordPanel({
                 title="Pilih kategori track record"
                 className="w-full bg-[#0b0d0e] border border-white/15 text-white px-3 py-2 rounded-xl type-body outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-400/20 disabled:cursor-not-allowed disabled:opacity-60 transition-all"
               >
-                {categoryOrder.map((category) => (
+                {HIGHLIGHT_CATEGORY_ORDER.map((category) => (
                   <option key={category} value={category}>
                     {categoryLabels[category]}
                   </option>

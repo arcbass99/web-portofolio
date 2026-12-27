@@ -2,39 +2,51 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { Ratelimit } from "@upstash/ratelimit";
 import { Redis } from "@upstash/redis";
+import { getClientIp } from "./lib/request";
 
 const redisUrl = process.env.KV_REST_API_URL;
 const redisToken = process.env.KV_REST_API_TOKEN;
 
-const ratelimit =
+const redis =
   redisUrl && redisToken
-    ? new Ratelimit({
-        redis: new Redis({
-          url: redisUrl,
-          token: redisToken,
-        }),
-        limiter: Ratelimit.slidingWindow(10, "10 s"),
+    ? new Redis({
+        url: redisUrl,
+        token: redisToken,
       })
     : null;
 
-export async function middleware(request: NextRequest) {
-  const forwardedFor = request.headers.get("x-forwarded-for");
-  const ip = forwardedFor
-    ? forwardedFor.split(",")[0].trim()
-    : (request.headers.get("x-real-ip") ?? "127.0.0.1");
+const loginRatelimit = redis
+  ? new Ratelimit({
+      redis,
+      limiter: Ratelimit.slidingWindow(10, "10 s"),
+      prefix: "rl:login",
+    })
+  : null;
 
-  if (
-    ratelimit &&
-    (request.nextUrl.pathname.startsWith("/admin/login") ||
-      request.nextUrl.pathname.startsWith("/api/"))
-  ) {
+const apiRatelimit = redis
+  ? new Ratelimit({
+      redis,
+      limiter: Ratelimit.slidingWindow(60, "10 s"),
+      prefix: "rl:api",
+    })
+  : null;
+
+export async function middleware(request: NextRequest) {
+  const { pathname } = request.nextUrl;
+  const limiter = pathname.startsWith("/admin/login")
+    ? loginRatelimit
+    : pathname.startsWith("/api/")
+      ? apiRatelimit
+      : null;
+
+  if (limiter) {
     try {
-      const { success } = await ratelimit.limit(ip);
+      const { success } = await limiter.limit(getClientIp(request));
 
       if (!success) {
         return new NextResponse(
           "Terlalu banyak permintaan. Silakan coba lagi nanti.",
-          { status: 429 }
+          { status: 429 },
         );
       }
     } catch (error) {

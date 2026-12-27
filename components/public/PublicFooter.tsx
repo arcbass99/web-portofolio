@@ -8,14 +8,12 @@ import { GoogleCtaButton } from "../ui/GoogleCtaButton";
 type PublicFooterProps = {
   contactHref: string;
   contactLabel: string;
-  isExternalContact: boolean;
   focusRing: string;
 };
 
 export function PublicFooter({
   contactHref,
   contactLabel,
-  isExternalContact: _isExternalContact,
   focusRing,
 }: PublicFooterProps) {
   return (

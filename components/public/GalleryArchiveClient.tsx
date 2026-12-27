@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useMemo, useCallback } from "react";
+import { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
 import { ArrowLeft, Film, Image as ImageIcon, Layers, Search, X } from "lucide-react";
 import { PUBLIC_FOCUS_RING } from "../../lib/constants";
@@ -10,6 +10,7 @@ import {
   filterGalleryItems,
   type GalleryMediaFilter,
 } from "../../lib/gallery";
+import { useGalleryInteraction, useMediaProtection } from "../../lib/hooks";
 import { notifySifan, trackOncePerSession } from "../../lib/metrics-client";
 import { smoothScrollTo } from "../../lib/smoothScroll";
 import type { PortfolioItem, SocialLink } from "../../types/content";
@@ -52,31 +53,19 @@ export function GalleryArchiveClient({
   const [selectedTag, setSelectedTag] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [visibleLimit, setVisibleLimit] = useState(PAGE_BATCH_SIZE);
-  const [selectedItem, setSelectedItem] = useState<PortfolioItem | null>(null);
-  const [clapsMap, setClapsMap] = useState<Record<string, number>>(initialClaps);
+  const {
+    selectedItem,
+    setSelectedItem,
+    clapsMap,
+    handleClapCountChange,
+    openDetail,
+  } = useGalleryInteraction(initialClaps);
 
   useEffect(() => {
     trackOncePerSession("pv_galeri", { type: "pageview", page: "galeri" });
   }, []);
 
-  // Protect media against right-click/drag copy (consistent with Home page)
-  useEffect(() => {
-    const mediaTags = new Set(["IMG", "VIDEO", "CANVAS", "IFRAME"]);
-    const handleContextMenu = (e: MouseEvent) => {
-      const target = e.target as HTMLElement;
-      if (mediaTags.has(target.tagName)) e.preventDefault();
-    };
-    const handleDragStart = (e: DragEvent) => {
-      const target = e.target as HTMLElement;
-      if (mediaTags.has(target.tagName)) e.preventDefault();
-    };
-    document.addEventListener("contextmenu", handleContextMenu);
-    document.addEventListener("dragstart", handleDragStart);
-    return () => {
-      document.removeEventListener("contextmenu", handleContextMenu);
-      document.removeEventListener("dragstart", handleDragStart);
-    };
-  }, []);
+  useMediaProtection();
 
   // Listen to Sifan Tour filter shortcuts on /galeri
   useEffect(() => {
@@ -114,28 +103,6 @@ export function GalleryArchiveClient({
     [filteredItems, visibleLimit],
   );
 
-  const handleClapCountChange = useCallback(
-    (itemId: number, newCount: number) => {
-      setClapsMap((prev) => ({
-        ...prev,
-        [String(itemId)]: newCount,
-      }));
-    },
-    [],
-  );
-
-  const openDetail = (item: PortfolioItem) => {
-    setSelectedItem(item);
-    trackOncePerSession(`item_view_${item.id}`, {
-      type: "item_view",
-      itemId: item.id,
-    });
-    notifySifan({
-      kind: "modal_open",
-      label: item.title || undefined,
-    });
-  };
-
   const handleMenuNavigate = (id: string) => {
     setIsMenuOpen(false);
     if (id === "galeri") {
@@ -147,11 +114,10 @@ export function GalleryArchiveClient({
     }
   };
 
-  const {
-    href: contactHref,
-    label: contactLabel,
-    isExternal: isExternalContact,
-  } = resolvePrimaryContact(socials, "/");
+  const { href: contactHref, label: contactLabel } = resolvePrimaryContact(
+    socials,
+    "/",
+  );
 
   const featuredTitles = useMemo(
     () =>
@@ -461,7 +427,6 @@ export function GalleryArchiveClient({
       <PublicFooter
         contactHref={contactHref}
         contactLabel={contactLabel}
-        isExternalContact={isExternalContact}
         focusRing={focusRing}
       />
 

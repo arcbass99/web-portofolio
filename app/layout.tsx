@@ -1,7 +1,8 @@
 import type { Metadata, Viewport } from "next";
+import { SITE_URL } from "../lib/constants";
 import "./globals.css";
 
-const siteUrl = "https://im-nafis.vercel.app";
+const siteUrl = SITE_URL;
 const siteName = "I'm Nafis";
 const siteTitle = "I'm Nafis - Profil, Track Record & Galeri Digital";
 const siteDescription =

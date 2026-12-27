@@ -2,6 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
+import { isExternalHref, isProtocolUrl } from "../../lib/url";
 
 type GoogleCtaButtonProps = {
   children: React.ReactNode;
@@ -32,17 +33,9 @@ export function GoogleCtaButton({
   disabled = false,
   ariaLabel,
 }: GoogleCtaButtonProps) {
-  const isProtocolLink = Boolean(
-    href && (href.startsWith("mailto:") || href.startsWith("tel:")),
-  );
+  const isProtocolLink = isProtocolUrl(href);
 
-  const isExternal = Boolean(
-    target === "_blank" ||
-      (href &&
-        (href.startsWith("http://") ||
-          href.startsWith("https://") ||
-          isProtocolLink)),
-  );
+  const isExternal = target === "_blank" || isExternalHref(href);
 
   const finalRel =
     rel ||

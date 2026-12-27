@@ -9,7 +9,7 @@ import type { Swiper as SwiperInstance } from "swiper/types";
 import "swiper/css";
 import "swiper/css/free-mode";
 import { PUBLIC_FOCUS_RING } from "../../lib/constants";
-import { notifySifan, trackOncePerSession } from "../../lib/metrics-client";
+import { useGalleryInteraction } from "../../lib/hooks";
 import type { PortfolioItem } from "../../types/content";
 import { AmbientAuroraOrb } from "../ui/AmbientAuroraOrb";
 import { GalleryCard } from "./GalleryCard";
@@ -25,13 +25,55 @@ const formatPortfolioNumber = (value: number) => {
   return String(value).padStart(2, "0");
 };
 
+function SlideNavButtons({
+  canSlidePrev,
+  canSlideNext,
+  onSlide,
+  focusRing,
+  className,
+}: {
+  canSlidePrev: boolean;
+  canSlideNext: boolean;
+  onSlide: (direction: "left" | "right") => void;
+  focusRing: string;
+  className: string;
+}) {
+  return (
+    <div className={`items-center gap-1.5 ${className}`}>
+      <button
+        type="button"
+        disabled={!canSlidePrev}
+        onClick={() => onSlide("left")}
+        className={`p-2 rounded-full border border-white/10 bg-white/5 text-white/70 hover:bg-white/10 hover:text-white disabled:opacity-35 disabled:cursor-not-allowed transition-colors cursor-pointer ${focusRing}`}
+        aria-label="Geser kiri"
+      >
+        <ChevronLeft size={18} />
+      </button>
+      <button
+        type="button"
+        disabled={!canSlideNext}
+        onClick={() => onSlide("right")}
+        className={`p-2 rounded-full border border-white/10 bg-white/5 text-white/70 hover:bg-white/10 hover:text-white disabled:opacity-35 disabled:cursor-not-allowed transition-colors cursor-pointer ${focusRing}`}
+        aria-label="Geser kanan"
+      >
+        <ChevronRight size={18} />
+      </button>
+    </div>
+  );
+}
+
 export function PortfolioSection({
   portfolios,
   totalCount,
   initialClaps,
 }: PortfolioSectionProps) {
-  const [selectedItem, setSelectedItem] = useState<PortfolioItem | null>(null);
-  const [clapsMap, setClapsMap] = useState<Record<string, number>>(initialClaps);
+  const {
+    selectedItem,
+    setSelectedItem,
+    clapsMap,
+    handleClapCountChange,
+    openDetail,
+  } = useGalleryInteraction(initialClaps);
   const [canSlidePrev, setCanSlidePrev] = useState(false);
   const [canSlideNext, setCanSlideNext] = useState(true);
 
@@ -50,28 +92,6 @@ export function PortfolioSection({
     } else {
       swiperRef.current?.slideNext();
     }
-  };
-
-  const handleClapCountChange = useCallback(
-    (itemId: number, newCount: number) => {
-      setClapsMap((prev) => ({
-        ...prev,
-        [String(itemId)]: newCount,
-      }));
-    },
-    [],
-  );
-
-  const openDetail = (item: PortfolioItem) => {
-    setSelectedItem(item);
-    trackOncePerSession(`item_view_${item.id}`, {
-      type: "item_view",
-      itemId: item.id,
-    });
-    notifySifan({
-      kind: "modal_open",
-      label: item.title || undefined,
-    });
   };
 
   return (
@@ -105,48 +125,22 @@ export function PortfolioSection({
           </div>
 
           <div className="flex items-center justify-between gap-4 md:flex-col md:items-end">
-            <div className="flex items-center gap-1.5 md:hidden">
-              <button
-                type="button"
-                disabled={!canSlidePrev}
-                onClick={() => handleSlide("left")}
-                className={`p-2 rounded-full border border-white/10 bg-white/5 text-white/70 hover:bg-white/10 hover:text-white disabled:opacity-35 disabled:cursor-not-allowed transition-colors cursor-pointer ${focusRing}`}
-                aria-label="Geser kiri"
-              >
-                <ChevronLeft size={18} />
-              </button>
-              <button
-                type="button"
-                disabled={!canSlideNext}
-                onClick={() => handleSlide("right")}
-                className={`p-2 rounded-full border border-white/10 bg-white/5 text-white/70 hover:bg-white/10 hover:text-white disabled:opacity-35 disabled:cursor-not-allowed transition-colors cursor-pointer ${focusRing}`}
-                aria-label="Geser kanan"
-              >
-                <ChevronRight size={18} />
-              </button>
-            </div>
+            <SlideNavButtons
+              canSlidePrev={canSlidePrev}
+              canSlideNext={canSlideNext}
+              onSlide={handleSlide}
+              focusRing={focusRing}
+              className="flex md:hidden"
+            />
 
             <div className="flex items-center gap-4">
-              <div className="hidden md:flex items-center gap-1.5">
-                <button
-                  type="button"
-                  disabled={!canSlidePrev}
-                  onClick={() => handleSlide("left")}
-                  className={`p-2 rounded-full border border-white/10 bg-white/5 text-white/70 hover:bg-white/10 hover:text-white disabled:opacity-35 disabled:cursor-not-allowed transition-colors cursor-pointer ${focusRing}`}
-                  aria-label="Geser kiri"
-                >
-                  <ChevronLeft size={18} />
-                </button>
-                <button
-                  type="button"
-                  disabled={!canSlideNext}
-                  onClick={() => handleSlide("right")}
-                  className={`p-2 rounded-full border border-white/10 bg-white/5 text-white/70 hover:bg-white/10 hover:text-white disabled:opacity-35 disabled:cursor-not-allowed transition-colors cursor-pointer ${focusRing}`}
-                  aria-label="Geser kanan"
-                >
-                  <ChevronRight size={18} />
-                </button>
-              </div>
+              <SlideNavButtons
+                canSlidePrev={canSlidePrev}
+                canSlideNext={canSlideNext}
+                onSlide={handleSlide}
+                focusRing={focusRing}
+                className="hidden md:flex"
+              />
               <span
                 className="type-heading font-semibold font-heading text-white/30"
                 title={`Total ${displayTotal} item di galeri`}

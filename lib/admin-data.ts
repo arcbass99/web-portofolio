@@ -136,7 +136,7 @@ const queryAdminTables = async (): Promise<AdminData> => {
 export const fetchAdminData = async (): Promise<AdminData> => {
   const retryDelaysMs = [1800, 2600];
 
-  for (let attempt = 0; attempt <= retryDelaysMs.length; attempt += 1) {
+  for (let attempt = 0; ; attempt += 1) {
     try {
       return await queryAdminTables();
     } catch (error) {
@@ -147,8 +147,6 @@ export const fetchAdminData = async (): Promise<AdminData> => {
       throw error;
     }
   }
-
-  return queryAdminTables();
 };
 
 export const saveAbout = async (payload: AboutPayload) => {
@@ -175,32 +173,56 @@ export const saveAbout = async (payload: AboutPayload) => {
   if (error) throw error;
 };
 
-export const createSocial = async (payload: SocialPayload) => {
+const insertRow = async <T>(
+  table: EditableTable,
+  payload: Record<string, unknown>,
+  missingMessage: string,
+): Promise<T> => {
   const { data, error } = await supabase
-    .from("social_links")
+    .from(table)
     .insert([payload])
     .select()
     .single();
 
   if (error) throw error;
-  if (!data) throw new Error("Data social baru tidak berhasil dikembalikan.");
+  if (!data) throw new Error(missingMessage);
 
-  return data as SocialLink;
+  return data as T;
 };
 
-export const updateSocial = async (id: number, payload: SocialPayload) => {
+const updateRow = async <T>(
+  table: EditableTable,
+  id: number,
+  payload: Record<string, unknown>,
+  missingMessage: string,
+): Promise<T> => {
   const { data, error } = await supabase
-    .from("social_links")
+    .from(table)
     .update(payload)
     .eq("id", id)
     .select()
     .single();
 
   if (error) throw error;
-  if (!data) throw new Error("Data social yang diperbarui tidak ditemukan.");
+  if (!data) throw new Error(missingMessage);
 
-  return data as SocialLink;
+  return data as T;
 };
+
+export const createSocial = (payload: SocialPayload) =>
+  insertRow<SocialLink>(
+    "social_links",
+    payload,
+    "Data social baru tidak berhasil dikembalikan.",
+  );
+
+export const updateSocial = (id: number, payload: SocialPayload) =>
+  updateRow<SocialLink>(
+    "social_links",
+    id,
+    payload,
+    "Data social yang diperbarui tidak ditemukan.",
+  );
 
 const toCorePortfolioPayload = (payload: PortfolioPayload) => ({
   title: payload.title,
@@ -310,69 +332,38 @@ export const fetchAdminAnalytics = async (
   return (await response.json()) as AdminAnalyticsData;
 };
 
-export const createService = async (payload: ServicePayload) => {
-  const { data, error } = await supabase
-    .from("services")
-    .insert([payload])
-    .select()
-    .single();
+export const createService = (payload: ServicePayload) =>
+  insertRow<ServiceItem>(
+    "services",
+    payload,
+    "Data layanan baru tidak berhasil dikembalikan.",
+  );
 
-  if (error) throw error;
-  if (!data) throw new Error("Data layanan baru tidak berhasil dikembalikan.");
+export const updateService = (id: number, payload: ServicePayload) =>
+  updateRow<ServiceItem>(
+    "services",
+    id,
+    payload,
+    "Data layanan yang diperbarui tidak ditemukan.",
+  );
 
-  return data as ServiceItem;
-};
+export const createProfileHighlight = (payload: ProfileHighlightPayload) =>
+  insertRow<ProfileHighlight>(
+    "profile_highlights",
+    payload,
+    "Data track record baru tidak berhasil dikembalikan.",
+  );
 
-export const updateService = async (id: number, payload: ServicePayload) => {
-  const { data, error } = await supabase
-    .from("services")
-    .update(payload)
-    .eq("id", id)
-    .select()
-    .single();
-
-  if (error) throw error;
-  if (!data) throw new Error("Data layanan yang diperbarui tidak ditemukan.");
-
-  return data as ServiceItem;
-};
-
-
-export const createProfileHighlight = async (
-  payload: ProfileHighlightPayload,
-) => {
-  const { data, error } = await supabase
-    .from("profile_highlights")
-    .insert([payload])
-    .select()
-    .single();
-
-  if (error) throw error;
-  if (!data) {
-    throw new Error("Data track record baru tidak berhasil dikembalikan.");
-  }
-
-  return data as ProfileHighlight;
-};
-
-export const updateProfileHighlight = async (
+export const updateProfileHighlight = (
   id: number,
   payload: ProfileHighlightPayload,
-) => {
-  const { data, error } = await supabase
-    .from("profile_highlights")
-    .update(payload)
-    .eq("id", id)
-    .select()
-    .single();
-
-  if (error) throw error;
-  if (!data) {
-    throw new Error("Data track record yang diperbarui tidak ditemukan.");
-  }
-
-  return data as ProfileHighlight;
-};
+) =>
+  updateRow<ProfileHighlight>(
+    "profile_highlights",
+    id,
+    payload,
+    "Data track record yang diperbarui tidak ditemukan.",
+  );
 
 export const deleteAdminItem = async (table: EditableTable, id: number) => {
   const { error } = await supabase.from(table).delete().eq("id", id);

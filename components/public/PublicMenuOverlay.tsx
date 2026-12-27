@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { X } from "lucide-react";
+import { getPublicNavItems } from "../../lib/constants";
+import { useBodyScrollLock } from "../../lib/hooks";
 
 type PublicMenuOverlayProps = {
   isOpen: boolean;
@@ -23,35 +24,13 @@ export function PublicMenuOverlay({
   onClose,
   onNavigate,
 }: PublicMenuOverlayProps) {
-  useEffect(() => {
-    if (!isOpen) return undefined;
+  useBodyScrollLock(isOpen, { onEscape: onClose });
 
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        onClose();
-      }
-    };
-
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    window.addEventListener("keydown", handleKeyDown);
-
-    return () => {
-      document.body.style.overflow = previousOverflow;
-      window.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [isOpen, onClose]);
-
-  const menuItems = [
-    { id: "home", label: "Profil" },
-    ...(highlightsCount > 0 || currentPage === "galeri"
-      ? [{ id: "track-record", label: "Track Record" }]
-      : []),
-    { id: "galeri", label: "Galeri" },
-    ...(servicesCount > 0 || currentPage === "galeri"
-      ? [{ id: "services", label: "Layanan" }]
-      : []),
-  ];
+  const menuItems = getPublicNavItems(
+    highlightsCount,
+    servicesCount,
+    currentPage,
+  );
 
   return (
     <AnimatePresence>

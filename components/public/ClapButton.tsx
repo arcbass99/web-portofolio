@@ -54,8 +54,17 @@ export function ClapButton({
 
   const pendingDeltaRef = useRef(0);
   const debounceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const uiTimersRef = useRef<Set<ReturnType<typeof setTimeout>>>(new Set());
   const burstSeqRef = useRef(0);
   const latestCountRef = useRef(count);
+
+  const scheduleTimeout = useCallback((fn: () => void, ms: number) => {
+    const id = setTimeout(() => {
+      uiTimersRef.current.delete(id);
+      fn();
+    }, ms);
+    uiTimersRef.current.add(id);
+  }, []);
 
   useEffect(() => {
     latestCountRef.current = count;
@@ -93,7 +102,10 @@ export function ClapButton({
 
   // Ensure rapid modal close right after tapping never drops pending claps
   useEffect(() => {
+    const timers = uiTimersRef.current;
     return () => {
+      for (const id of timers) clearTimeout(id);
+      timers.clear();
       flushPendingClaps(true);
     };
   }, [flushPendingClaps]);
@@ -103,7 +115,7 @@ export function ClapButton({
 
     if (userClaps >= MAX_CLAPS_PER_ITEM) {
       setLimitReached(true);
-      setTimeout(() => setLimitReached(false), 1400);
+      scheduleTimeout(() => setLimitReached(false), 1400);
       return;
     }
 
@@ -120,7 +132,7 @@ export function ClapButton({
     const particleId = ++burstSeqRef.current;
     const angle = ((particleId % 5) - 2) * 12;
     setBursts((prev) => [...prev.slice(-4), { id: particleId, x: angle, y: -22 }]);
-    setTimeout(() => {
+    scheduleTimeout(() => {
       setBursts((prev) => prev.filter((b) => b.id !== particleId));
     }, 650);
 

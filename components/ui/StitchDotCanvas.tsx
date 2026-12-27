@@ -24,9 +24,8 @@ export function StitchDotCanvas({
     const ctx = canvas.getContext("2d", { alpha: true });
     if (!ctx) return;
 
-    let animationFrameId: number;
+    let animationFrameId: number | null = null;
     let isVisible = true;
-    let isMouseInside = false;
 
     // Smooth cursor interpolation
     let mouseX = -1000;
@@ -40,81 +39,10 @@ export function StitchDotCanvas({
     let height = 0;
     let dpr = 1;
 
-    const resize = () => {
-      const rect = container.getBoundingClientRect();
-      width = Math.floor(rect.width);
-      height = Math.floor(rect.height);
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
-
-      canvas.width = Math.floor(width * dpr);
-      canvas.height = Math.floor(height * dpr);
-      canvas.style.width = `${width}px`;
-      canvas.style.height = `${height}px`;
-
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    };
-
-    const handleMouseMove = (e: MouseEvent) => {
-      const rect = container.getBoundingClientRect();
-      mouseX = e.clientX - rect.left;
-      mouseY = e.clientY - rect.top;
-      isMouseInside = true;
-      targetCursorAlpha = 1;
-    };
-
-    const handleMouseLeave = () => {
-      isMouseInside = false;
-      targetCursorAlpha = 0;
-    };
-
-    const handleTouchMove = (e: TouchEvent) => {
-      if (e.touches[0]) {
-        const rect = container.getBoundingClientRect();
-        mouseX = e.touches[0].clientX - rect.left;
-        mouseY = e.touches[0].clientY - rect.top;
-        isMouseInside = true;
-        targetCursorAlpha = 1;
-      }
-    };
-
-    const handleTouchEnd = () => {
-      isMouseInside = false;
-      targetCursorAlpha = 0;
-    };
-
-    window.addEventListener("resize", resize);
-    container.addEventListener("mousemove", handleMouseMove);
-    container.addEventListener("mouseleave", handleMouseLeave);
-    container.addEventListener("touchmove", handleTouchMove, { passive: true });
-    container.addEventListener("touchend", handleTouchEnd);
-    container.addEventListener("touchcancel", handleTouchEnd);
-
-    resize();
-
-    // Intersection Observer to stop animation when out of view
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        const wasVisible = isVisible;
-        isVisible = entry.isIntersecting;
-        if (!wasVisible && isVisible) {
-          animationFrameId = requestAnimationFrame(render);
-        }
-      },
-      { threshold: 0.05 },
-    );
-    observer.observe(container);
-
     const radius = 175; // Interaction radius in pixels
     const radiusSq = radius * radius;
 
-    const render = () => {
-      if (!isVisible) return;
-
-      // Smooth cursor movement
-      currentX += (mouseX - currentX) * 0.15;
-      currentY += (mouseY - currentY) * 0.15;
-      cursorAlpha += (targetCursorAlpha - cursorAlpha) * 0.1;
-
+    const draw = () => {
       ctx.clearRect(0, 0, width, height);
 
       // 1. Draw glowing cosmic background aura under cursor
@@ -182,11 +110,112 @@ export function StitchDotCanvas({
           ctx.fill();
         }
       }
+    };
 
+    const render = () => {
+      animationFrameId = null;
+      if (!isVisible) return;
+
+      // Smooth cursor movement
+      currentX += (mouseX - currentX) * 0.15;
+      currentY += (mouseY - currentY) * 0.15;
+      cursorAlpha += (targetCursorAlpha - cursorAlpha) * 0.1;
+
+      if (targetCursorAlpha === 0 && cursorAlpha < 0.005) {
+        cursorAlpha = 0;
+        draw();
+        return;
+      }
+
+      const settled =
+        targetCursorAlpha === 1 &&
+        cursorAlpha > 0.995 &&
+        Math.abs(mouseX - currentX) < 0.25 &&
+        Math.abs(mouseY - currentY) < 0.25;
+
+      if (settled) {
+        currentX = mouseX;
+        currentY = mouseY;
+        cursorAlpha = 1;
+        draw();
+        return;
+      }
+
+      draw();
       animationFrameId = requestAnimationFrame(render);
     };
 
-    animationFrameId = requestAnimationFrame(render);
+    const scheduleRender = () => {
+      if (isVisible && animationFrameId === null) {
+        animationFrameId = requestAnimationFrame(render);
+      }
+    };
+
+    const resize = () => {
+      const rect = container.getBoundingClientRect();
+      width = Math.floor(rect.width);
+      height = Math.floor(rect.height);
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
+      canvas.style.width = `${width}px`;
+      canvas.style.height = `${height}px`;
+
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      draw();
+      scheduleRender();
+    };
+
+    const handleMouseMove = (e: MouseEvent) => {
+      const rect = container.getBoundingClientRect();
+      mouseX = e.clientX - rect.left;
+      mouseY = e.clientY - rect.top;
+      targetCursorAlpha = 1;
+      scheduleRender();
+    };
+
+    const handleMouseLeave = () => {
+      targetCursorAlpha = 0;
+      scheduleRender();
+    };
+
+    const handleTouchMove = (e: TouchEvent) => {
+      if (e.touches[0]) {
+        const rect = container.getBoundingClientRect();
+        mouseX = e.touches[0].clientX - rect.left;
+        mouseY = e.touches[0].clientY - rect.top;
+        targetCursorAlpha = 1;
+        scheduleRender();
+      }
+    };
+
+    const handleTouchEnd = () => {
+      targetCursorAlpha = 0;
+      scheduleRender();
+    };
+
+    window.addEventListener("resize", resize);
+    container.addEventListener("mousemove", handleMouseMove);
+    container.addEventListener("mouseleave", handleMouseLeave);
+    container.addEventListener("touchmove", handleTouchMove, { passive: true });
+    container.addEventListener("touchend", handleTouchEnd);
+    container.addEventListener("touchcancel", handleTouchEnd);
+
+    resize();
+
+    // Intersection Observer to stop animation when out of view
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        const wasVisible = isVisible;
+        isVisible = entry.isIntersecting;
+        if (!wasVisible && isVisible) {
+          scheduleRender();
+        }
+      },
+      { threshold: 0.05 },
+    );
+    observer.observe(container);
 
     return () => {
       observer.disconnect();
@@ -196,7 +225,9 @@ export function StitchDotCanvas({
       container.removeEventListener("touchmove", handleTouchMove);
       container.removeEventListener("touchend", handleTouchEnd);
       container.removeEventListener("touchcancel", handleTouchEnd);
-      cancelAnimationFrame(animationFrameId);
+      if (animationFrameId !== null) {
+        cancelAnimationFrame(animationFrameId);
+      }
     };
   }, [spacing, dotSize]);
 

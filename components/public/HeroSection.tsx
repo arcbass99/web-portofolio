@@ -6,6 +6,7 @@ import { ArrowUpRight, Play } from "lucide-react";
 import type { AboutMe, SocialLink } from "../../types/content";
 import { formatMediaUrl, isGoogleDriveMediaUrl } from "../../lib/media";
 import { smoothScrollToId } from "../../lib/smoothScroll";
+import { isExternalHref, isProtocolUrl } from "../../lib/url";
 import { BlurText } from "./BlurText";
 import { LiquidShaderBackground } from "../ui/LiquidShaderBackground";
 import { AmbientAuroraOrb } from "../ui/AmbientAuroraOrb";
@@ -14,10 +15,8 @@ import { GoogleCtaButton } from "../ui/GoogleCtaButton";
 type HeroSectionProps = {
   about: AboutMe | null;
   socials: SocialLink[];
-  portfolioCount: number;
   contactHref: string;
   contactLabel: string;
-  isExternalContact: boolean;
   focusRing: string;
 };
 
@@ -75,17 +74,15 @@ function TiltCard({ children }: { children: React.ReactNode }) {
 export function HeroSection({
   about,
   socials,
-  portfolioCount: _portfolioCount,
   contactHref,
   contactLabel,
-  isExternalContact,
   focusRing,
 }: HeroSectionProps) {
   const scrollToGaleri = () => {
     smoothScrollToId("galeri");
   };
 
-  void _portfolioCount;
+  const halfCopies = Math.max(2, Math.ceil(6 / Math.max(1, socials.length)));
 
   return (
     <section
@@ -204,24 +201,15 @@ export function HeroSection({
                 </span>
               </div>
               <div className="relative w-[110%] lg:w-[120%] overflow-hidden mt-1.5 py-3 -my-3 [mask-image:linear-gradient(to_right,transparent,black_15%,black_85%,transparent)] pointer-events-none">
-                <style>{`
-                  @keyframes marquee-scroll {
-                    0% { transform: translateX(0); }
-                    100% { transform: translateX(-50%); }
-                  }
-                  .animate-marquee {
-                    animation: marquee-scroll 45s linear infinite;
-                  }
-                `}</style>
-                <div className="flex w-max items-center gap-12 pr-12 animate-marquee hover:[animation-play-state:paused] group/marquee pointer-events-auto">
-                  {Array.from({ length: 12 })
+                <div
+                  className="flex w-max items-center gap-12 pr-12 animate-marquee hover:[animation-play-state:paused] group/marquee pointer-events-auto"
+                  style={{ animationDuration: `${halfCopies * 7.5}s` }}
+                >
+                  {Array.from({ length: halfCopies * 2 })
                     .flatMap(() => socials)
                     .map((link, idx) => {
-                      const isExternal = Boolean(
-                        link.url &&
-                          (link.url.startsWith("http://") ||
-                            link.url.startsWith("https://")),
-                      );
+                      const isExternal =
+                        isExternalHref(link.url) && !isProtocolUrl(link.url);
                       return (
                         <a
                           key={`${link.id}-${idx}`}
