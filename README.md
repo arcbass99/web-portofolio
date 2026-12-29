@@ -1,106 +1,28 @@
-# I'm Nafis — Ruang Digital & Portofolio Personal
+# I'm Nafis — Portofolio Digital
 
-Selamat datang di ruang digital resmi **Muhammad Nafis Alfa Rizky** (Nafis). Website ini dirancang sebagai wadah representasi diri, etalase karya, rekam jejak perjalanan akademik dan organisasi, serta pintu gerbang untuk memulai kolaborasi kreatif dan profesional.
+Ruang digital resmi **Muhammad Nafis Alfa Rizky** untuk menampilkan profil, rekam jejak, arsip galeri, layanan digital, dan jalur kolaborasi.
 
-🌐 **Kunjungi Website Live:** [im-nafis.vercel.app](https://im-nafis.vercel.app)
+**Live:** [im-nafis.vercel.app](https://im-nafis.vercel.app)
 
----
+## Fitur Utama
 
-## Tentang Nafis
+- **Profil & Hero:** Pengenalan singkat, kartu foto 3D interaktif, dan tautan media sosial.
+- **Track Record:** Ringkasan pendidikan, pencapaian, kepemimpinan, dan keahlian inti dalam carousel & modal detail.
+- **Galeri & Apresiasi (`/galeri`):** Arsip karya foto & video dengan pencarian, filter tag, pratinjau modal, dan sistem apresiasi (clap) berbasis Redis.
+- **Produk & Layanan:** Daftar tautan produk dan layanan digital (responsif desktop & mobile).
+- **Footer Half-Phone:** Mockup profil Instagram `@nfs_ky07` setengah layar dengan jam WIB real-time dan indikator baterai adaptif di atas kanvas titik interaktif.
+- **Sifan Glass Orb:** Pendamping kaca cair minimalis yang memantau gerak kursor, section aktif, dan interaksi pengguna secara diam, serta membuka panduan cepat saat diklik.
+- **Admin Console (`/admin`):** Manajemen konten real-time (drag-and-drop urutan, kurasi item beranda) dan dashboard statistik (Chart.js).
 
-> *"Memadukan pola pikir analitis dari Biologi dengan eksplorasi web, AI, dan desain untuk menerjemahkan masalah rumit menjadi solusi digital yang presisi."*
+## Tech Stack
 
-Saya adalah mahasiswa S1 Biologi di **Universitas Negeri Surabaya (UNESA)** yang memiliki ketertarikan mendalam pada titik temu antara **sains, teknologi digital, kecerdasan buatan (AI), dan desain visual**. 
+Next.js (App Router), React, TypeScript, Tailwind CSS, Framer Motion, Supabase, Upstash Redis, Sentry, Vercel.
 
-Latar belakang sains melatih saya untuk tidak sekadar melihat permukaan, melainkan membedah persoalan secara sistematis sampai ke akarnya. Pola pikir inilah yang saya bawa saat merancang produk digital maupun visual: **setiap detail dibuat dengan tujuan, fungsionalitas, dan estetika yang selaras.**
+## Kontak
 
----
-
-## Konsep & Karakter Visual Web
-
-Website ini dibangun bukan sebagai portofolio template biasa, melainkan sebuah **pengalaman interaktif yang hidup, modern, dan berkarakter**:
-
-- **Google Dark & Sophisticated Aesthetic:** Nuansa gelap modern (#0b0d0e) yang elegan, tenang, dan futuristik, dipadukan dengan tipografi resmi *Google Sans* dan *Google Sans Text*.
-- **Google "Mode AI" Dynamic CTA Buttons:** Tombol aksi utama berbentuk kapsul dengan aura gelombang gradien pelangi berputar (*conic-gradient* warna Google Gemini: Kuning, Hijau, Tosca, Biru, Ungu, dan Merah) yang terakselerasi GPU secara mulus.
-- **Apple VisionOS Liquid Glass:** Sentuhan refraksi optik kaca cair halus (*optical liquid refraction*) pada bilah navigasi utama dan lencana status.
-- **Interactive Google Stitch Dot Canvas:** Latar belakang partikel titik interaktif ala *Google Stitch* pada bagian kolaborasi dan halaman status, yang bereaksi dinamis terhadap pergerakan kursor pengguna.
-- **3D Tilt Profile Card:** Kartu foto profil interaktif dengan perspektif tiga dimensi yang mengikuti arah kursor, dikelilingi pendaran cahaya aurora kosmik.
+- Website: [im-nafis.vercel.app](https://im-nafis.vercel.app)
+- Instagram: [@nfs_ky07](https://www.instagram.com/nfs_ky07/)
 
 ---
 
-## Kenalkan: Sifan ☁️ (Maskot Awan Interaktif)
-
-Di pojok kanan bawah website, Anda akan ditemani oleh **Sifan** — maskot awan interaktif penunggu setia web ini (nama *Sifan* diambil dari nama *Nafis* yang dibaca terbalik). 
-
-Sifan bukan sekadar hiasan, ia memiliki kepribadian yang ekspresif dan responsif terhadap interaksi pengguna:
-- **Melirik Kursor / Jari:** Mata Sifan selalu melirik mengikuti ke mana pun kursor mouse atau sentuhan jari Anda bergerak.
-- **Dielus-elus:** Jika kursor didiamkan lembut di atasnya (>1.8 detik), matanya berubah menjadi bentuk hati (*love eyes*) dan pipinya merona senang.
-- **Klik 1x:** Mengajak mengobrol dengan lebih dari 18 dialog acak seputar profil Nafis, fakta awan, hingga tips menjelajah web.
-- **Klik 2x Cepat:** Sifan akan melakukan atraksi salto akrobatik 360° (*wheee!*).
-- **Diacak-acak (Kursor Cepat):** Jika kursor digerakkan bolak-balik secara cepat di atasnya, Sifan akan pusing dengan mata spiral berputar (*dizzy eyes*).
-- **Diseret & Dipindahkan:** Sifan bisa bebas diangkat dan dilempar (*drag & drop*) ke sudut layar mana saja yang Anda inginkan.
-- **Bisa Ketiduran:** Jika kursor didiamkan lama (>12 detik), Sifan akan tertidur pulas dengan dengkuran *Zzz* dan akan terkejut bangun saat kursor kembali digerakkan.
-- **Responsif Terhadap Halaman:** Sifan ikut heboh saat Anda mendekati tombol kontak atau melakukan scroll cepat melintasi bagian portofolio.
-
----
-
-## Struktur & Konten Halaman
-
-Website ini dirancang dengan alur satu halaman (*one-page flow*) yang mulus dan nyaman dijelajahi:
-
-1. **Profil Utama (Hero Section):**
-   - Salam pembuka dan biografi ringkas.
-   - Status ketersediaan (*Open for Collaboration*).
-   - Kartu profil 3D interaktif.
-   - *Running marquee* tautan media sosial.
-   - Tombol aksi langsung (*Hubungi* dan *Lihat Karya*).
-
-2. **Track Record (Rekam Jejak):**
-   Dokumentasi perjalanan terstruktur dalam empat pilar:
-   - 🎓 **Education:** Riwayat pendidikan formal dan bidang studi.
-   - 🏆 **Achievements:** Pencapaian, kejuaraan, dan penghargaan.
-   - 👥 **Leadership:** Pengalaman kepemimpinan dan keaktifan organisasi.
-   - ⚡ **Core Skills:** Keahlian analitis, desain grafis, dan kemampuan teknologi.
-   *(Dilengkapi modal pop-up pratinjau media dan deskripsi lengkap untuk setiap item).*
-
-3. **Karya Pilihan (Portfolio Showcase):**
-   - Galeri kurasi karya desain visual, proyek digital, dan konten multimedia.
-   - Pemutar video terintegrasi dengan opsi pratinjau Google Drive.
-   - Filter dan tag kategori proyek untuk kemudahan penelusuran.
-
-4. **Produk & Layanan (Services):**
-   - Showcase produk digital, jasa kreatif, dan penawaran konsultasi proyek.
-   - Tautan langsung ke platform pemesanan atau detail produk.
-
-5. **Mari Mulai Kolaborasi (Connect & Footer):**
-   - Ruang terbuka untuk mendiskusikan peluang kerja sama, proyek freelance, atau sekadar bertukar ide.
-   - Kanvas titik interaktif dengan tombol kontak cepat.
-
-6. **Admin Console (`/admin`):**
-   - Panel manajemen konten privat untuk memperbarui profil, karya, layanan, dan rekam jejak secara real-time tanpa perlu deployment ulang.
-
----
-
-## Ringkasan Teknologi (Build & Stack)
-
-Website ini dibangun menggunakan fondasi teknologi web modern yang mengutamakan performa tinggi, aksesibilitas, dan keamanan:
-
-- **Framework:** Next.js (App Router) & React
-- **Bahasa:** TypeScript
-- **Styling & Desain:** Tailwind CSS, Font Google Sans, CSS Custom Shader & Backdrop Filter
-- **Animasi:** Framer Motion & GPU Transform
-- **Database & Autentikasi:** Supabase (PostgreSQL dengan Row Level Security aktif)
-- **Deployment:** Vercel Production Platform
-- **Keamanan:** Proteksi Clickjacking (X-Frame-Options), X-Content-Type-Options, Referrer-Policy, Rate Limiting, dan validasi input Zod
-
----
-
-## Kontak & Media Sosial
-
-- **Website:** [im-nafis.vercel.app](https://im-nafis.vercel.app)
-- **Instagram:** [@nfs_ky07](https://instagram.com/nfs_ky07)
-- **Email:** Hubungi langsung melalui tautan kontak pada website.
-
----
-
-*© 2026 — Dibuat dengan presisi oleh Muhammad Nafis Alfa Rizky.*
+*© 2026 — Muhammad Nafis Alfa Rizky.*

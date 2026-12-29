@@ -1,5 +1,5 @@
-export type CloudMood =
-  | "normal"
+export type SifanMood =
+  | "idle"
   | "curious"
   | "happy"
   | "wink"
@@ -7,17 +7,14 @@ export type CloudMood =
   | "dizzy"
   | "sleepy"
   | "love"
-  | "angry"
-  | "sad"
-  | "excited"
-  | "wheee"
-  | "cool";
+  | "annoyed";
 
-export type Reaction = {
-  text: string | null;
-  mood: CloudMood;
-  duration?: number;
-};
+export type SifanSectionId =
+  | "home"
+  | "track-record"
+  | "galeri"
+  | "services"
+  | "contact";
 
 export type SifanContext = {
   page: "home" | "galeri";
@@ -27,534 +24,443 @@ export type SifanContext = {
   servicesTitles?: string[];
 };
 
-export type SifanTourTopic = "featured" | "about" | "services";
+export type SifanGuideTopic =
+  | "profile"
+  | "gallery"
+  | "services"
+  | "contact"
+  | "chat";
 
-export const EYE_L = { x: 46.5, y: 45.5 };
-export const EYE_R = { x: 75.5, y: 45.5 };
-export const INK = "#1E293B";
-
-export const spiral = (cx: number, cy: number) =>
-  `M ${cx - 0.5} ${cy} a 0.5 0.5 0 1 1 1 0 a 1.5 1.5 0 1 1 -3 0 a 2.5 2.5 0 1 1 5 0 a 3.5 3.5 0 1 1 -7 0`;
-
-export const heart = (cx: number, cy: number) =>
-  `M ${cx} ${cy + 3.8} C ${cx - 5.5} ${cy}, ${cx - 4.2} ${cy - 5}, ${cx} ${cy - 1.8} C ${cx + 4.2} ${cy - 5}, ${cx + 5.5} ${cy}, ${cx} ${cy + 3.8} Z`;
-
-export const pick = <T,>(items: T[]): T =>
-  items[Math.floor(Math.random() * items.length)] as T;
-
-export const SIFAN_CLICK_DIALOGUES: Reaction[] = [
-  {
-    text: "Halo! Namaku Sifan, pemandu awan di web Nafis ☁️",
-    mood: "happy",
-  },
-  {
-    text: "Tahu gak kenapa namaku Sifan? Coba baca nama Nafis terbalik 🤭",
-    mood: "wink",
-  },
-  {
-    text: "Sekarang aku nempel rapi di tepi kanan biar gak nutupin layar HP kamu ✨",
-    mood: "happy",
-  },
-  {
-    text: "Kamu juga tetap bisa seret aku ke mana aja di layar lho 🎈",
-    mood: "excited",
-  },
-  {
-    text: "Coba klik 2x cepat, aku bisa salto 360° sambil keluar kilau! 🤸",
-    mood: "wheee",
-  },
-  {
-    text: "Elus-elus aku pelan pakai kursor, aku paling suka 🥰",
-    mood: "love",
-  },
-  {
-    text: "Klik tombol hati di kartu Galeri kalau kamu suka karyanya ya! 💖",
-    mood: "love",
-  },
-  {
-    text: "Nafis itu memadukan Biologi, Web, AI, dan Desain 🧬",
-    mood: "happy",
-  },
-  {
-    text: "Fun fact: awan asli beratnya ratusan ton, aku cuma beberapa kilobyte 😌",
-    mood: "wink",
-  },
-  {
-    text: "Kalau kursor diam lama, aku bakal ketiduran di tepi kanan... 💤",
-    mood: "sleepy",
-  },
-  {
-    text: "Jangan goyang kursor terlalu kencang di atasku, nanti pusing! 😵‍💫",
-    mood: "surprised",
-  },
-  {
-    text: "Mau tur cepat? Pilih salah satu tombol panduan di bawah ini ya 🧭",
-    mood: "curious",
-  },
-];
-
-export const SIFAN_IDLE_ACTIONS: Reaction[] = [
-  {
-    text: "🎵 La la la~ melayang santai di pinggir layar",
-    mood: "happy",
-    duration: 2800,
-  },
-  {
-    text: "Hoaam~ ngintip dari tepi kanan sambil siaga 🥱",
-    mood: "sleepy",
-    duration: 2400,
-  },
-  {
-    text: "Hmm, pengunjung lagi fokus lihat bagian mana ya? 🤔",
-    mood: "curious",
-    duration: 2800,
-  },
-  { text: null, mood: "wink", duration: 900 },
-  {
-    text: "✨ Cling! Jangan lupa kasih apresiasi untuk karya favoritmu di Galeri!",
-    mood: "love",
-    duration: 3000,
-  },
-];
-
-export const SIFAN_DIZZY_LINES = [
-  "Pusiiing... dunia berputar 360 derajat! 😵‍💫",
-  "Waaa jangan diacak-acak, awanku jadi gulali! 🌀",
-  "Kepalaku muter-muter kayak kipas angin 😵",
-  "Ampun kak! Berhenti muter-muter dong 🏳️",
-];
-
-export const SIFAN_ANGRY_LINES = [
-  "Aduh aduh! Jangan dipencet bertubi-tubi dong 😤",
-  "Hmph! Sakit tau, aku ngambek 3 detik! 😠",
-  "Stop dulu! Jarimu lagi latihan drum ya? 🥁",
-];
-
-export const SIFAN_PETTING_LINES = [
-  "Hehe, enak dielus-elus... makasih ya 🥰",
-  "Lagi dong elusnya~ bulu awanku jadi halus 💕",
-  "Aww, kamu ramah banget sama Sifan! ✨",
-];
-
-export const SIFAN_LANDING_LINES = [
-  "Mendarat dengan selamat, kapten! 🛬",
-  "Sip, aku stay di sini dulu ya 😌",
-  "Wii, seru juga terbang dipindahin kamu 🎈",
-];
-
-export const SIFAN_WAKEUP_LINES = [
-  "Eh! Aku gak tidur kok, cuma merem sedetik 😳",
-  "Hoaamm~ eh ada orang! Sifan siap memandu 🥱",
-  "Kaget! Kirain tadi ditinggalin pergi 🥺",
-];
-
-export const SIFAN_TREAT_LINES = [
-  "Nyam nyam~ permen awannya manis banget! 🍬✨",
-  "Enak! Energi awanku langsung penuh lagi 💖",
-  "Hehe makasih cemilannya, jadi makin semangat nemenin kamu ☁️",
-];
-
-export type CandyTier = {
-  level: 1 | 2 | 3 | 4 | 5;
+export type SifanSectionMeta = {
+  id: SifanSectionId;
   label: string;
-  minTreats: number;
-  nextMilestone: number | null;
-  badgeClass: string;
-  barClass: string;
-  hasStarClip: boolean;
-  hasCottonCandyTint: boolean;
-  hasCrown: boolean;
+  glowColor: string;
+  eyeColor: string;
 };
 
-export const CANDY_TIERS: CandyTier[] = [
+export type SifanReply = {
+  text: string;
+  mood: SifanMood;
+  targetId?: SifanSectionId;
+  route?: string;
+};
+
+export type SifanActivityDetail = {
+  kind: "clap" | "service" | "modal_open" | "filter";
+  label?: string;
+  clapsAdded?: number;
+};
+
+export type SifanInspectKind =
+  | "phone"
+  | "hero-photo"
+  | "hero-title"
+  | "track-record"
+  | "galeri"
+  | "services";
+
+export const SECTION_ORDER: readonly SifanSectionId[] = [
+  "contact",
+  "services",
+  "galeri",
+  "track-record",
+  "home",
+];
+
+export const SECTION_META: Record<SifanSectionId, SifanSectionMeta> = {
+  home: {
+    id: "home",
+    label: "Beranda",
+    glowColor: "rgba(96, 165, 250, 0.34)",
+    eyeColor: "#dbeafe",
+  },
+  "track-record": {
+    id: "track-record",
+    label: "Track Record",
+    glowColor: "rgba(34, 211, 238, 0.34)",
+    eyeColor: "#cffafe",
+  },
+  galeri: {
+    id: "galeri",
+    label: "Galeri",
+    glowColor: "rgba(167, 139, 250, 0.36)",
+    eyeColor: "#ede9fe",
+  },
+  services: {
+    id: "services",
+    label: "Layanan",
+    glowColor: "rgba(52, 211, 153, 0.34)",
+    eyeColor: "#d1fae5",
+  },
+  contact: {
+    id: "contact",
+    label: "Kontak",
+    glowColor: "rgba(129, 140, 248, 0.38)",
+    eyeColor: "#e0e7ff",
+  },
+};
+
+export const SIFAN_CHAT_LINES: readonly { text: string; mood: SifanMood }[] = [
   {
-    level: 5,
-    label: "Sultan Awan",
-    minTreats: 15,
-    nextMilestone: null,
-    badgeClass: "border-amber-300/35 bg-amber-400/15 text-amber-200",
-    barClass: "bg-gradient-to-r from-amber-300 via-rose-300 to-violet-300",
-    hasStarClip: false,
-    hasCottonCandyTint: true,
-    hasCrown: true,
+    text: "Nama Sifan berasal dari 'Nafis' yang dibaca terbalik.",
+    mood: "wink",
   },
   {
-    level: 4,
-    label: "Gulali",
-    minTreats: 10,
-    nextMilestone: 15,
-    badgeClass: "border-fuchsia-400/35 bg-fuchsia-500/15 text-fuchsia-200",
-    barClass: "bg-gradient-to-r from-pink-400 to-violet-400",
-    hasStarClip: true,
-    hasCottonCandyTint: true,
-    hasCrown: false,
+    text: "Di balik situs ini, Nafis kuliah S1 Biologi UNESA sambil mendalami web, AI, dan desain.",
+    mood: "happy",
   },
   {
-    level: 3,
-    label: "Bestie",
-    minTreats: 6,
-    nextMilestone: 10,
-    badgeClass: "border-emerald-400/35 bg-emerald-500/15 text-emerald-200",
-    barClass: "bg-gradient-to-r from-emerald-400 to-cyan-400",
-    hasStarClip: true,
-    hasCottonCandyTint: false,
-    hasCrown: false,
+    text: "Klik dua kali pada orb ini untuk melihat putaran 360 derajat.",
+    mood: "wink",
   },
   {
-    level: 2,
-    label: "Akrab",
-    minTreats: 3,
-    nextMilestone: 6,
-    badgeClass: "border-blue-400/35 bg-blue-500/15 text-blue-200",
-    barClass: "bg-gradient-to-r from-blue-400 to-indigo-400",
-    hasStarClip: false,
-    hasCottonCandyTint: false,
-    hasCrown: false,
+    text: "Arahkan kursor cepat di atas orb untuk melihat reaksi pusingnya.",
+    mood: "dizzy",
   },
   {
-    level: 1,
-    label: "Kenalan",
-    minTreats: 0,
-    nextMilestone: 3,
-    badgeClass: "border-rose-400/30 bg-rose-500/15 text-rose-200",
-    barClass: "bg-rose-400",
-    hasStarClip: false,
-    hasCottonCandyTint: false,
-    hasCrown: false,
+    text: "Tahan kursor sebentar di atas orb ini untuk memicu respons hangat.",
+    mood: "love",
+  },
+  {
+    text: "Posisi saya bebas digeser ke sudut layar mana pun sesuai kenyamananmu.",
+    mood: "curious",
+  },
+  {
+    text: "Jam dan indikator baterai di mockup HP bawah menyesuaikan waktu WIB dan perangkatmu.",
+    mood: "curious",
+  },
+  {
+    text: "Apresiasi di setiap karya disimpan terpusat agar jumlahnya akurat lintas kunjungan.",
+    mood: "love",
+  },
+  {
+    text: "Tampilan sengaja dibuat tenang agar fokus tetap pada karya dan cerita proyek.",
+    mood: "happy",
+  },
+  {
+    text: "Bila tidak ada aktivitas sekitar 15 detik, saya akan beristirahat sampai kursor bergerak lagi.",
+    mood: "sleepy",
+  },
+  {
+    text: "Untuk diskusi proyek atau kolaborasi, jalur tercepat ada di Instagram @nfs_ky07.",
+    mood: "happy",
+  },
+  {
+    text: "Coba seret orb ini ke atas kartu karya, layanan, atau mockup HP. Saya bisa mengenali elemen di bawahnya.",
+    mood: "curious",
+  },
+  {
+    text: "Tekan tombol / di keyboard untuk membuka panel ini cepat, atau klik kanan orb untuk mode hening.",
+    mood: "wink",
   },
 ];
 
-export const getCandyTier = (treats: number): CandyTier => {
-  const safeCount = Number.isFinite(treats) && treats > 0 ? Math.floor(treats) : 0;
-  return (
-    CANDY_TIERS.find((tier) => safeCount >= tier.minTreats) ??
-    CANDY_TIERS[CANDY_TIERS.length - 1]
-  );
-};
+export const SIFAN_COPY_LINES: readonly string[] = [
+  "Teks berhasil disalin. Beri tahu bila butuh ringkasan profil singkat.",
+  "Tersalin. Silakan hubungi @nfs_ky07 untuk diskusi lebih lanjut.",
+];
 
-export const getCandyProgressPercent = (
-  treats: number,
-  tier = getCandyTier(treats),
-): number => {
-  if (tier.nextMilestone === null) return 100;
-  const span = Math.max(1, tier.nextMilestone - tier.minTreats);
-  const offset = Math.max(0, Math.floor(treats) - tier.minTreats);
-  return Math.min(100, Math.round((offset / span) * 100));
-};
+export const SIFAN_CTA_HOVER_LINES: readonly string[] = [
+  "Tombol utama itu mengarah langsung ke kanal prioritas Nafis.",
+  "Tertarik berkolaborasi? Tautan itu siap membuka percakapan.",
+];
 
-export const buildTreatReaction = (
-  treats: number,
-): { reaction: Reaction; spinDelta: number; burstCount: number } => {
-  const count =
-    Number.isFinite(treats) && treats > 0 ? Math.floor(treats) : 1;
+export const SIFAN_FAST_SCROLL_LINES: readonly string[] = [
+  "Laju gulir cukup cepat. Klik saya bila ingin langsung lompat ke bagian tertentu.",
+  "Sedang mencari sesuatu yang spesifik? Menu cepat selalu tersedia di sini.",
+];
 
-  const milestones: Record<
-    number,
-    { reaction: Reaction; spinDelta: number; burstCount: number }
-  > = {
-    3: {
-      reaction: {
-        text: "Level up Lv.2 Akrab (3 permen): mode kacamata santai aktif 😎✨",
-        mood: "cool",
-        duration: 4400,
-      },
-      spinDelta: 0,
-      burstCount: 4,
-    },
-    6: {
-      reaction: {
-        text: "Evolusi Lv.3 Bestie! Pin bintang terpasang, Sifan salto perayaan! 🤸🌟",
-        mood: "excited",
-        duration: 4600,
-      },
-      spinDelta: 1,
-      burstCount: 5,
-    },
-    10: {
-      reaction: {
-        text: "Evolusi Lv.4 Mode Gulali! Warna awanku berubah jadi pastel manis 🍭☁️",
-        mood: "wheee",
-        duration: 4800,
-      },
-      spinDelta: 1,
-      burstCount: 6,
-    },
-    15: {
-      reaction: {
-        text: "MAX EVOLUSI Lv.5 Sultan Awan! Mahkota emas & double salto buatmu 👑🎉",
-        mood: "wheee",
-        duration: 5200,
-      },
-      spinDelta: 2,
-      burstCount: 7,
-    },
-  };
+export const SIFAN_WAKEUP_LINES: readonly string[] = [
+  "Aktivitas terdeteksi kembali. Siap menemani navigasi.",
+  "Selamat datang kembali di halaman ini.",
+];
 
-  if (milestones[count]) {
-    return milestones[count];
-  }
+export const SIFAN_RETURN_TAB_LINES: readonly string[] = [
+  "Senang kamu kembali. Ada bagian lain yang ingin ditinjau?",
+  "Kembali aktif di tab ini. Pilih pintasan bila perlu melanjutkan eksplorasi.",
+];
 
-  if (count >= 20 && count % 5 === 0) {
-    return {
-      reaction: {
-        text: pick([
-          `Sugar rush x${count}! Sifan muter turbo gara-gara kebanyakan gula kapas 🍭⚡`,
-          `Rekor ${count} permen! Dokter gigi awan sampai bingung lihat awan semanis ini 😂👑`,
-        ]),
-        mood: "wheee",
-        duration: 4200,
-      },
-      spinDelta: 1,
-      burstCount: 6,
-    };
-  }
+export const SIFAN_PETTING_LINES: readonly string[] = [
+  "Respons diterima. Suasana kembali lebih tenang.",
+  "Terima kasih, gestur halusmu selalu terasa menyenangkan.",
+];
 
-  if (count >= 15) {
-    return {
-      reaction: {
-        text: pick([
-          `Permen ke-${count}! Sultan Awan makin bertenaga dengan aura emas 👑✨`,
-          `Nyam~ koleksi ke-${count}! Mahkota Sifan ikut berkilau buat kamu 🍬`,
-        ]),
-        mood: "love",
-        duration: 3200,
-      },
-      spinDelta: 0,
-      burstCount: 4,
-    };
-  }
+export const SIFAN_DIZZY_LINES: readonly string[] = [
+  "Gerakan terlalu cepat, pandangan saya sedikit berputar.",
+  "Mohon perlambat arah kursor agar saya bisa fokus kembali.",
+];
 
-  if (count >= 10) {
-    return {
-      reaction: {
-        text: pick([
-          `Permen ke-${count}! Nuansa gulali pastel ini bikin awan tambah empuk 🍭☁️`,
-          `Sweet x${count}! Tinggal ${15 - count} permen lagi buat buka Mahkota Sultan 👑`,
-        ]),
-        mood: "excited",
-        duration: 3200,
-      },
-      spinDelta: 0,
-      burstCount: 4,
-    };
-  }
+export const SIFAN_ANNOYED_LINES: readonly string[] = [
+  "Ketukan beruntun terdeteksi. Beri jeda sejenak ya.",
+  "Cukup satu klik untuk membuka panduan cepat.",
+];
 
-  if (count >= 6) {
-    return {
-      reaction: {
-        text: pick([
-          `Permen ke-${count}! Pin bintang di kepalaku makin bersinar nih 🌟`,
-          `Asik x${count}! Tambah ${10 - count} lagi biar awan berubah jadi Gulali 🍭`,
-        ]),
-        mood: "love",
-        duration: 3200,
-      },
-      spinDelta: 0,
-      burstCount: 3,
-    };
-  }
+export const SIFAN_SPIN_LINES: readonly string[] = [
+  "Satu putaran penuh selesai.",
+  "Animasi 360 derajat aktif.",
+];
 
-  if (count >= 3) {
-    return {
-      reaction: {
-        text: pick([
-          `Permen ke-${count}! Tambah ${6 - count} lagi buat buka pin bintang & salto 🤸`,
-          `Enak banget x${count}! Kita makin akrab nih 💖`,
-        ]),
-        mood: "love",
-        duration: 3000,
-      },
-      spinDelta: 0,
-      burstCount: 3,
-    };
-  }
+export const SIFAN_DROP_LINES: readonly string[] = [
+  "Posisi diperbarui. Kamu bisa meresetnya kapan saja dari panel.",
+  "Siap siaga di posisi baru ini.",
+];
 
-  return {
-    reaction: {
-      text: `${pick(SIFAN_TREAT_LINES)} (${count}/3 menuju Lv.2)`,
-      mood: "love",
-      duration: 3000,
-    },
-    spinDelta: 0,
-    burstCount: 3,
-  };
-};
+const wibHourFormatter = new Intl.DateTimeFormat("en-GB", {
+  timeZone: "Asia/Jakarta",
+  hour: "2-digit",
+  hour12: false,
+});
 
-export const buildSurpriseReply = (context: SifanContext): Reaction => {
-  const pool: Reaction[] = [
-    {
-      text: "Fun fact: Sifan dibuat murni dengan SVG ringan tanpa file gambar eksternal ☁️",
-      mood: "cool",
-      duration: 4200,
-    },
-    {
-      text: "Tips: coba seret aku bebas ke bagian layar mana aja, nanti bisa klik Rata kanan 🎈",
-      mood: "wink",
-      duration: 4200,
-    },
-    {
-      text: "Nafis senang menggabungkan riset Biologi, web modern, dan eksplorasi desain 🧬",
-      mood: "happy",
-      duration: 4400,
-    },
-  ];
+export function getWibHour(date = new Date()): number {
+  const hour = Number(wibHourFormatter.format(date));
+  return Number.isFinite(hour) ? hour % 24 : 12;
+}
 
-  if (context.featuredTitles && context.featuredTitles.length > 0) {
-    const pickedTitle = pick(context.featuredTitles);
-    pool.push({
-      text: `Sudah cek "${pickedTitle}"? Buka kartunya buat lihat detail lengkapnya! 🖼️`,
-      mood: "curious",
-      duration: 4500,
-    });
-  }
+export function pickFresh<T>(items: readonly T[], exclude?: T): T {
+  if (items.length <= 1) return items[0];
+  const pool =
+    exclude !== undefined ? items.filter((item) => item !== exclude) : items;
+  const source = pool.length > 0 ? pool : items;
+  return source[Math.floor(Math.random() * source.length)];
+}
 
-  if ((context.totalGalleryCount ?? 0) > 0) {
-    pool.push({
-      text: `Saat ini total ada ${context.totalGalleryCount} arsip karya & dokumentasi di Galeri 📂`,
-      mood: "excited",
-      duration: 4300,
-    });
-  }
+export function resolveSectionMeta(sectionId: string): SifanSectionMeta {
+  return SECTION_META[sectionId as SifanSectionId] ?? SECTION_META.home;
+}
 
-  if (context.servicesTitles && context.servicesTitles.length > 0) {
-    const pickedService = pick(context.servicesTitles);
-    pool.push({
-      text: `Butuh kolaborasi? Cek produk "${pickedService}" di bagian Produk dan Layanan 🚀`,
-      mood: "love",
-      duration: 4500,
-    });
-  }
+function getTimeGreeting(wibHour: number): string {
+  if (wibHour >= 4 && wibHour < 11) return "Selamat pagi";
+  if (wibHour >= 11 && wibHour < 15) return "Selamat siang";
+  if (wibHour >= 15 && wibHour < 18) return "Selamat sore";
+  return "Selamat malam";
+}
 
-  return pick(pool);
-};
-
-export const SECTION_COMMENTS: Record<string, Reaction[]> = {
-  home: [
-    { text: "Selamat datang di beranda utama Nafis! 👋", mood: "happy" },
-    {
-      text: "Klik aku kapan saja kalau butuh pemandu tur cepat 🧭",
-      mood: "curious",
-    },
-  ],
-  "track-record": [
-    {
-      text: "Wah, lagi lihat rekam jejak & prestasi Nafis ya! 🎓",
-      mood: "curious",
-    },
-    {
-      text: "Banyak pengalaman organisasi & riset menarik di sini 🏆",
-      mood: "excited",
-    },
-  ],
-  galeri: [
-    {
-      text: "Bagian favoritku! Geser terus ke kanan buat masuk ke Galeri lengkap 🎨",
-      mood: "love",
-    },
-    {
-      text: "Klik tombol hati kalau suka, atau ketuk kartunya untuk detail 💻",
-      mood: "happy",
-    },
-  ],
-  services: [
-    {
-      text: "Butuh solusi digital atau kolaborasi? Cek layanannya di sini ⚡",
-      mood: "wink",
-    },
-    {
-      text: "Layanan & produk digital siap membantu proyekmu 🚀",
-      mood: "excited",
-    },
-    {
-      text: "Klik salah satu kartu layanan untuk langsung cek tautannya ✨",
-      mood: "happy",
-    },
-  ],
-  contact: [
-    {
-      text: "Sampai di bagian kontak! Yuk mulai kolaborasi bareng Nafis 🤝",
-      mood: "love",
-    },
-    {
-      text: "Punya ide proyek atau diskusi kreatif? Sampaikan lewat tombol di bawah ✨",
-      mood: "happy",
-    },
-  ],
-};
-
-export const getGreeting = (page: "home" | "galeri", treats = 0): string => {
-  if (treats >= 15) {
-    return page === "galeri"
-      ? `Awan Sultan (${treats} 🍬) siap menemani kamu menjelajahi Galeri 👑`
-      : `Halo lagi! Awan Sultan (${treats} 🍬) siap memandu web Nafis 👑`;
-  }
-
-  if (treats >= 10) {
-    return page === "galeri"
-      ? `Bestie Gulali (${treats} 🍬) hadir menemani kamu di arsip Galeri 🍭`
-      : `Halo Bestie Gulali (${treats} 🍬)! Yuk lanjut eksplor web Nafis 🍭☁️`;
-  }
-
-  if (page === "galeri") {
-    return "Selamat datang di Galeri lengkap Nafis! Pilih filter atau kasih apresiasi ya 🎨";
-  }
-
-  const h = new Date().getHours();
-  if (h >= 4 && h < 11) {
-    return "Selamat pagi! Aku Sifan, asisten awan di tepi kananmu ☁️";
-  }
-  if (h >= 11 && h < 15) {
-    return "Selamat siang! Aku Sifan, siap nemenin eksplor portofolio ☀️";
-  }
-  if (h >= 15 && h < 18) {
-    return "Selamat sore! Ketuk aku kalau mau tur cepat web Nafis ⛅";
-  }
-  if (h >= 18 && h < 23) {
-    return "Selamat malam! Yuk intip karya & dokumentasi terbaru Nafis 🌙";
-  }
-  return "Hai! Masih melek tengah malam? Sifan temenin eksplor ya 🦉";
-};
-
-export const buildTourReply = (
-  topic: SifanTourTopic,
+export function buildLandingToast(
   context: SifanContext,
-): Reaction => {
-  if (topic === "featured") {
-    const sampleTitles = context.featuredTitles?.slice(0, 2) ?? [];
-    const total = context.totalGalleryCount ?? sampleTitles.length;
-    if (sampleTitles.length > 0) {
+  wibHour = getWibHour(),
+): string {
+  const timeWord = getTimeGreeting(wibHour);
+  if (context.page === "galeri") {
+    const total = context.totalGalleryCount ?? 0;
+    return `${timeWord}. Arsip berisi ${total} karya siap ditelusuri.`;
+  }
+  return `${timeWord}. Saya Sifan, siap membantu navigasi portofolio ini.`;
+}
+
+export function buildSectionToast(
+  sectionId: SifanSectionId,
+  context: SifanContext,
+): string | null {
+  switch (sectionId) {
+    case "track-record": {
+      const count = context.highlightsCount ?? 0;
+      return count > 0
+        ? `${count} catatan perjalanan Nafis. Klik kartu untuk membaca rinciannya.`
+        : "Ringkasan akademik, pencapaian, dan pengalaman organisasi.";
+    }
+    case "galeri": {
+      const total = context.totalGalleryCount ?? 0;
+      const featured = context.featuredTitles?.[0];
+      return featured
+        ? `Sorotan dimulai dari ${featured}. Total ${total} karya tersedia di arsip.`
+        : `Geser ke samping untuk melihat karya pilihan dari ${total} item.`;
+    }
+    case "services": {
+      const first = context.servicesTitles?.[0];
+      return first
+        ? `Tautan aktif termasuk ${first} dan layanan digital lainnya.`
+        : "Daftar produk dan layanan digital yang dapat langsung diakses.";
+    }
+    case "contact":
+      return "Mockup HP menampilkan profil @nfs_ky07 dengan jam WIB real-time.";
+    default:
+      return null;
+  }
+}
+
+export function buildInteractionToast(detail: SifanActivityDetail): string {
+  const label = detail.label?.trim();
+  switch (detail.kind) {
+    case "clap":
+      return label
+        ? `Apresiasi untuk "${label}" tercatat. Terima kasih.`
+        : "Apresiasi tercatat. Terima kasih atas dukungannya.";
+    case "modal_open":
+      return label
+        ? `Membuka rincian "${label}".`
+        : "Membuka pratinjau detail karya.";
+    case "service":
+      return label
+        ? `Membuka tautan "${label}".`
+        : "Membuka tautan layanan yang dipilih.";
+    case "filter":
+      return label
+        ? `Tampilan galeri disaring ke ${label}.`
+        : "Filter galeri diperbarui.";
+  }
+}
+
+export function buildInspectedElementToast(
+  kind: SifanInspectKind,
+  label?: string,
+): string {
+  const cleanLabel = label?.trim();
+  switch (kind) {
+    case "phone":
+      return "Mockup profil @nfs_ky07 ini menampilkan jam WIB dan status baterai perangkatmu secara langsung.";
+    case "hero-photo":
+      return "Kartu foto 3D Nafis. Gerakkan kursor di permukaannya untuk melihat efek perspektif.";
+    case "hero-title":
+      return "Bagian pembuka portofolio. Tekan tombol / di keyboard kapan saja untuk memanggil saya.";
+    case "track-record":
+      return cleanLabel
+        ? `Kategori "${cleanLabel}". Klik kartu ini untuk membaca rincian waktunya.`
+        : "Kartu Track Record. Klik untuk membuka rincian lengkapnya.";
+    case "galeri":
+      return cleanLabel
+        ? `Karya "${cleanLabel}". Klik untuk pratinjau penuh atau memberi apresiasi.`
+        : "Item Galeri. Klik untuk membuka pratinjau detail.";
+    case "services":
+      return cleanLabel
+        ? `Layanan "${cleanLabel}". Klik kartu ini untuk langsung menuju tautan aktifnya.`
+        : "Kartu layanan aktif yang dapat langsung dikunjungi.";
+  }
+}
+
+export function buildContextualGreeting(
+  context: SifanContext,
+  activeSection: SifanSectionId,
+  sessionClaps: number,
+  wibHour = getWibHour(),
+  lastText?: string,
+): string {
+  if (context.page === "galeri") {
+    const total = context.totalGalleryCount ?? 0;
+    const pool =
+      sessionClaps > 0
+        ? [
+            `${sessionClaps} apresiasi tersimpan dari sesimu. Lanjutkan eksplorasi ${total} karya?`,
+            `Terima kasih atas ${sessionClaps} apresiasi. Filter di bawah memudahkan pencarian media.`,
+          ]
+        : [
+            `Arsip memuat ${total} karya foto dan video. Pilih filter untuk menyaring.`,
+            `Sedang berada di halaman arsip. Ingin fokus ke foto atau video dahulu?`,
+          ];
+    return pickFresh(pool, lastText);
+  }
+
+  if (sessionClaps > 0 && activeSection === "galeri") {
+    return pickFresh(
+      [
+        `Kamu sudah memberi ${sessionClaps} apresiasi. Arsip lengkap bisa dibuka kapan saja.`,
+        `${sessionClaps} apresiasi tercatat di sesi ini. Lanjut ke layanan atau arsip?`,
+      ],
+      lastText,
+    );
+  }
+
+  const timeWord = getTimeGreeting(wibHour);
+
+  const bySection: Record<SifanSectionId, readonly string[]> = {
+    home: [
+      `${timeWord}. Pilih bagian di bawah untuk navigasi cepat.`,
+      `${timeWord}, saya Sifan. Ada bagian portofolio yang ingin dibuka langsung?`,
+    ],
+    "track-record": [
+      "Bagian ini merangkum pendidikan, prestasi, dan peran organisasi Nafis.",
+      "Klik kartu kategori untuk membuka detail perjalanan beserta waktunya.",
+    ],
+    galeri: [
+      "Karya pilihan dapat digeser ke samping atau dibuka langsung ke arsip penuh.",
+      "Pratinjau penuh tersedia di setiap kartu lengkap dengan tombol apresiasi.",
+    ],
+    services: [
+      "Seluruh kartu produk dan layanan mengarah langsung ke kanal aktif.",
+      "Pilih tautan yang sesuai kebutuhanmu, atau lanjut ke bagian kontak.",
+    ],
+    contact: [
+      "Bagian penutup terhubung langsung dengan profil Instagram @nfs_ky07.",
+      "Diskusi proyek maupun kolaborasi dapat dimulai dari tautan di perangkat bawah.",
+    ],
+  };
+
+  return pickFresh(bySection[activeSection], lastText);
+}
+
+export function buildGuideReply(
+  topic: SifanGuideTopic,
+  context: SifanContext,
+  lastText?: string,
+): SifanReply {
+  if (topic === "chat") {
+    const candidates = SIFAN_CHAT_LINES.filter((item) => item.text !== lastText);
+    const chosen = pickFresh(candidates.length > 0 ? candidates : SIFAN_CHAT_LINES);
+    return { text: chosen.text, mood: chosen.mood };
+  }
+
+  switch (topic) {
+    case "profile": {
+      const count = context.highlightsCount ?? 0;
+      const pool =
+        count > 0
+          ? [
+              `Menuju Track Record. Tersedia ${count} catatan akademik, prestasi, dan organisasi.`,
+              `Latar belakang Nafis memadukan Biologi UNESA dengan pengembangan web dan desain (${count} entri).`,
+              `Rincian lengkap perjalanan Nafis dapat dibuka dari setiap kartu kategori.`,
+            ]
+          : [
+              "Nafis memadukan pola pikir analitis Biologi dengan web, AI, dan desain visual.",
+              "Kembali ke bagian pembuka untuk membaca ringkasan profil utama.",
+            ];
       return {
-        text: `Di Galeri Pilihan ada "${sampleTitles.join('", "')}", dengan total ${total} arsip lengkap di /galeri! 🎨`,
-        mood: "love",
-        duration: 5000,
+        text: pickFresh(pool, lastText),
+        mood: "curious",
+        targetId: count > 0 ? "track-record" : "home",
       };
     }
-    return {
-      text: "Yuk lihat perwakilan karya & dokumentasi kegiatan Nafis di Galeri! ✨",
-      mood: "excited",
-      duration: 4200,
-    };
+    case "gallery": {
+      const total = context.totalGalleryCount ?? 0;
+      const featured = context.featuredTitles?.slice(0, 2).join(" dan ");
+      const pool = [
+        featured
+          ? `Sorotan saat ini mencakup ${featured} dari total ${total} karya.`
+          : `Galeri menampilkan kurasi pilihan dari total ${total} karya foto dan video.`,
+        "Pilih tombol Arsip untuk menyaring seluruh karya berdasarkan jenis media dan tag.",
+        "Setiap kartu dapat diklik untuk pratinjau penuh dan apresiasi.",
+      ];
+      return {
+        text: pickFresh(pool, lastText),
+        mood: "happy",
+        targetId: "galeri",
+        route: "/galeri",
+      };
+    }
+    case "services": {
+      const list = context.servicesTitles?.slice(0, 2).join(" dan ");
+      const pool = [
+        list
+          ? `Pilihan yang tersedia antara lain ${list}.`
+          : "Daftar produk dan layanan digital tersedia di bagian ini.",
+        "Setiap kartu mengarah langsung ke tautan layanan yang aktif.",
+        "Untuk kebutuhan proyek khusus, silakan lanjut ke bagian kontak setelah ini.",
+      ];
+      return {
+        text: pickFresh(pool, lastText),
+        mood: "happy",
+        targetId: "services",
+      };
+    }
+    case "contact": {
+      const pool = [
+        "Silakan buka profil Instagram @nfs_ky07 melalui tombol pada perangkat di bawah.",
+        "Ruang ini terbuka untuk ide proyek, diskusi kreatif, dan kerja sama.",
+        "Kirim pesan lewat Instagram untuk respons tercepat.",
+      ];
+      return {
+        text: pickFresh(pool, lastText),
+        mood: "wink",
+        targetId: "contact",
+      };
+    }
   }
-
-  if (topic === "about") {
-    const hlCount = context.highlightsCount ?? 0;
-    const detail =
-      hlCount > 0
-        ? ` Ada ${hlCount} catatan Track Record pendidikan, prestasi & organisasi di sini!`
-        : "";
-    return {
-      text: `Nafis menggabungkan insting riset Biologi dengan desain, web & AI.${detail} 🧬`,
-      mood: "curious",
-      duration: 5000,
-    };
-  }
-
-  const firstService = context.servicesTitles?.[0];
-  return {
-    text: firstService
-      ? `Salah satunya ada "${firstService}", klik kartunya kalau mau langsung kunjungi! 🚀`
-      : "Kamu bisa lihat daftar produk dan layanan kolaborasi Nafis di sini! 💼",
-    mood: "excited",
-    duration: 4600,
-  };
-};
+}

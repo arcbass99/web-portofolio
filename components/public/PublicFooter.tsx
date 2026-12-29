@@ -142,6 +142,7 @@ export function PublicFooter({ focusRing }: PublicFooterProps) {
         {/* ── Block 2: Editorial Glass Half-Phone Mockup ── */}
         <div className="col-start-1 row-start-2 md:col-start-1 md:row-start-1 md:row-span-2 flex justify-center md:justify-start items-end pointer-events-auto">
           <motion.div
+            data-footer-phone="true"
             initial={{ opacity: 0, y: 28 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.2 }}
@@ -181,7 +182,7 @@ export function PublicFooter({ focusRing }: PublicFooterProps) {
               />
 
               {/* Layer 2: Deep Glossy Black Glass Bezel */}
-              <div className="relative rounded-t-[38.5px] sm:rounded-t-[46.5px] bg-[#040506] p-[7px] sm:p-[9px] pb-0 shadow-[inset_0_1px_1px_rgba(255,255,255,0.14),inset_0_0_12px_rgba(0,0,0,0.95)]">
+              <div className="relative rounded-t-[38.5px] sm:rounded-t-[46.5px] bg-[#040506] px-[7px] pt-[7px] sm:px-[9px] sm:pt-[9px] pb-0 shadow-[inset_0_1px_1px_rgba(255,255,255,0.14),inset_0_0_12px_rgba(0,0,0,0.95)]">
                 {/* Micro Earpiece Speaker Slit */}
                 <div
                   aria-hidden="true"
@@ -189,7 +190,7 @@ export function PublicFooter({ focusRing }: PublicFooterProps) {
                 />
 
                 {/* Layer 3: Inner OLED Display Glass */}
-                <div className="relative rounded-t-[31.5px] sm:rounded-t-[37.5px] bg-[#0d0f12] overflow-hidden ring-1 ring-inset ring-white/[0.06] px-4 sm:px-5 pt-2.5 sm:pt-3 pb-[calc(6.75rem+env(safe-area-inset-bottom))] md:pb-12">
+                <div className="relative rounded-t-[31.5px] sm:rounded-t-[37.5px] bg-[#0d0f12] overflow-hidden border-t border-x border-white/[0.06] px-4 sm:px-5 pt-2.5 sm:pt-3 pb-[calc(6.75rem+env(safe-area-inset-bottom))] md:pb-12">
                   {/* Diagonal Studio Glass Sheen */}
                   <div
                     aria-hidden="true"

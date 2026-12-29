@@ -23,8 +23,8 @@ import { ServicesSection } from "./ServicesSection";
 import { TrackRecordSection } from "./TrackRecordSection";
 import { AmbientAuroraOrb } from "../ui/AmbientAuroraOrb";
 
-const CloudCompanion = dynamic(
-  () => import("./CloudCompanion").then((m) => m.CloudCompanion),
+const SifanCompanion = dynamic(
+  () => import("./SifanCompanion").then((m) => m.SifanCompanion),
   { ssr: false },
 );
 
@@ -142,8 +142,8 @@ export function LandingPageClient({
         onNavigate={scrollToSection}
       />
 
-      {/* Interactive Expressive Cloud Companion (Sifan 2.0) */}
-      <CloudCompanion context={sifanContext} />
+      {/* Silent Observant Glass Orb Companion (Sifan) */}
+      <SifanCompanion context={sifanContext} />
 
       <main id="main-content" className="relative z-10">
         {publicError && (

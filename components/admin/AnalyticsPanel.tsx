@@ -3,13 +3,13 @@
 import { useMemo } from "react";
 import {
   BarChart3,
-  Cloud,
   Compass,
   Eye,
   Heart,
   Layers,
   MousePointerClick,
   RefreshCw,
+  Sparkles,
 } from "lucide-react";
 import type {
   AdminAnalyticsData,
@@ -93,7 +93,7 @@ export function AnalyticsPanel({
     {
       label: "Tur Sifan",
       value: analytics?.siteStats.sifan_tours ?? 0,
-      icon: Cloud,
+      icon: Sparkles,
       accent: "text-emerald-300 bg-emerald-500/15 border-emerald-400/25",
     },
   ];

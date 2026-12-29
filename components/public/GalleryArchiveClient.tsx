@@ -23,8 +23,8 @@ import { PublicMenuOverlay } from "./PublicMenuOverlay";
 import { PublicNavbar } from "./PublicNavbar";
 import { useRouter } from "next/navigation";
 
-const CloudCompanion = dynamic(
-  () => import("./CloudCompanion").then((m) => m.CloudCompanion),
+const SifanCompanion = dynamic(
+  () => import("./SifanCompanion").then((m) => m.SifanCompanion),
   { ssr: false },
 );
 
@@ -150,7 +150,7 @@ export function GalleryArchiveClient({
         onNavigate={handleMenuNavigate}
       />
 
-      <CloudCompanion
+      <SifanCompanion
         context={{
           page: "galeri",
           totalGalleryCount: items.length,

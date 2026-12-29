@@ -12,10 +12,14 @@ import {
 } from "../lib/gallery.ts";
 import { metricsEventSchema } from "../lib/validations.ts";
 import {
-  buildTreatReaction,
-  getCandyProgressPercent,
-  getCandyTier,
-  getGreeting,
+  buildContextualGreeting,
+  buildGuideReply,
+  buildInspectedElementToast,
+  buildInteractionToast,
+  buildLandingToast,
+  buildSectionToast,
+  pickFresh,
+  resolveSectionMeta,
 } from "../components/public/sifanData.ts";
 import { clampScrollTarget } from "../lib/smoothScroll.ts";
 import {
@@ -194,68 +198,67 @@ test("parseRedisHashCounts normalizes both Upstash REST arrays and hash objects"
   assert.deepEqual(parseRedisHashCounts([]), {});
 });
 
-test("getCandyTier and getCandyProgressPercent advance across all 5 evolution levels and clamp bounds", () => {
-  assert.equal(getCandyTier(0).level, 1);
-  assert.equal(getCandyTier(-4).level, 1);
-  assert.equal(getCandyTier(Number.NaN).level, 1);
-  assert.equal(getCandyProgressPercent(0), 0);
-  assert.equal(getCandyProgressPercent(1), 33);
-
-  const lv2 = getCandyTier(3);
-  assert.equal(lv2.level, 2);
-  assert.equal(lv2.label, "Akrab");
-  assert.equal(lv2.hasStarClip, false);
-  assert.equal(getCandyProgressPercent(3, lv2), 0);
-
-  const lv3 = getCandyTier(6);
-  assert.equal(lv3.level, 3);
-  assert.equal(lv3.hasStarClip, true);
-  assert.equal(lv3.hasCottonCandyTint, false);
-  assert.equal(getCandyProgressPercent(8, lv3), 50);
-
-  const lv4 = getCandyTier(10);
-  assert.equal(lv4.level, 4);
-  assert.equal(lv4.hasStarClip, true);
-  assert.equal(lv4.hasCottonCandyTint, true);
-  assert.equal(lv4.hasCrown, false);
-
-  const lv5 = getCandyTier(15);
-  assert.equal(lv5.level, 5);
-  assert.equal(lv5.label, "Sultan Awan");
-  assert.equal(lv5.hasCottonCandyTint, true);
-  assert.equal(lv5.hasCrown, true);
-  assert.equal(getCandyProgressPercent(99, lv5), 100);
+test("resolveSectionMeta maps known sections and falls back to home", () => {
+  assert.equal(resolveSectionMeta("galeri").label, "Galeri");
+  assert.equal(resolveSectionMeta("track-record").label, "Track Record");
+  assert.equal(resolveSectionMeta("unknown-section").label, "Beranda");
 });
 
-test("buildTreatReaction triggers milestone spins, bursts, sugar rush, and tier greetings", () => {
-  const m3 = buildTreatReaction(3);
-  assert.equal(m3.reaction.mood, "cool");
-  assert.equal(m3.spinDelta, 0);
-  assert.equal(m3.burstCount, 4);
+test("buildContextualGreeting, live toasts, and buildGuideReply stay specific and varied", () => {
+  const homeCtx = {
+    page: "home",
+    highlightsCount: 8,
+    featuredTitles: ["Poster A", "Web B"],
+    totalGalleryCount: 15,
+    servicesTitles: ["Linktree", "Toko Aki"],
+  };
 
-  const m6 = buildTreatReaction(6);
-  assert.equal(m6.spinDelta, 1);
-  assert.equal(m6.burstCount, 5);
+  assert.equal(pickFresh(["a", "b"], "a"), "b");
+  assert.match(buildLandingToast(homeCtx, 21), /Selamat malam/);
+  assert.match(buildLandingToast({ page: "galeri", totalGalleryCount: 15 }, 9), /Selamat pagi.*15 karya/);
+  assert.match(buildSectionToast("track-record", homeCtx) ?? "", /8 catatan/);
+  assert.match(buildSectionToast("galeri", homeCtx) ?? "", /Poster A/);
+  assert.match(buildSectionToast("contact", homeCtx) ?? "", /@nfs_ky07/);
+  assert.equal(buildSectionToast("home", homeCtx), null);
+  assert.match(
+    buildInteractionToast({ kind: "clap", label: "Poster A" }),
+    /Poster A/,
+  );
+  assert.match(
+    buildInteractionToast({ kind: "modal_open", label: "Web B" }),
+    /Web B/,
+  );
 
-  const m10 = buildTreatReaction(10);
-  assert.equal(m10.reaction.mood, "wheee");
-  assert.equal(m10.spinDelta, 1);
-  assert.equal(m10.burstCount, 6);
+  assert.match(buildContextualGreeting(homeCtx, "home", 0, 21), /Selamat malam/);
+  assert.match(buildContextualGreeting(homeCtx, "galeri", 3, 14), /3/);
+  assert.match(
+    buildContextualGreeting({ page: "galeri", totalGalleryCount: 15 }, "galeri", 2, 10),
+    /2/,
+  );
 
-  const m15 = buildTreatReaction(15);
-  assert.equal(m15.spinDelta, 2);
-  assert.equal(m15.burstCount, 7);
+  const profileReply = buildGuideReply("profile", homeCtx);
+  assert.equal(profileReply.targetId, "track-record");
+  assert.ok(profileReply.text.length > 0);
 
-  const m20 = buildTreatReaction(20);
-  assert.equal(m20.spinDelta, 1);
-  assert.equal(m20.burstCount, 6);
+  const galleryReply = buildGuideReply("gallery", homeCtx);
+  assert.equal(galleryReply.targetId, "galeri");
+  assert.equal(galleryReply.route, "/galeri");
 
-  const invalid = buildTreatReaction(-2);
-  assert.equal(invalid.spinDelta, 0);
-  assert.match(invalid.reaction.text ?? "", /\(1\/3 menuju Lv\.2\)/);
+  const servicesReply = buildGuideReply("services", homeCtx);
+  assert.equal(servicesReply.targetId, "services");
 
-  assert.match(getGreeting("home", 10), /Bestie Gulali \(10/);
-  assert.match(getGreeting("galeri", 15), /Awan Sultan \(15/);
+  const contactReply = buildGuideReply("contact", homeCtx);
+  assert.equal(contactReply.targetId, "contact");
+
+  const chat1 = buildGuideReply("chat", homeCtx);
+  const chat2 = buildGuideReply("chat", homeCtx, chat1.text);
+  assert.equal(chat1.targetId, undefined);
+  assert.notEqual(chat2.text, chat1.text);
+
+  assert.match(buildInspectedElementToast("phone"), /@nfs_ky07/);
+  assert.match(buildInspectedElementToast("galeri", "Poster A"), /Poster A/);
+  assert.match(buildInspectedElementToast("services", "Linktree"), /Linktree/);
+  assert.match(buildInspectedElementToast("track-record", "Education"), /Education/);
 });
 
 test("clampScrollTarget keeps programmatic scroll within document bounds", () => {
