@@ -8,6 +8,7 @@ import {
   getHomeFeaturedPortfolios,
   parseRedisHashCounts,
   parseTags,
+  pickClapsForItems,
 } from "../lib/gallery.ts";
 import { metricsEventSchema } from "../lib/validations.ts";
 import {
@@ -17,7 +18,13 @@ import {
   getGreeting,
 } from "../components/public/sifanData.ts";
 import { clampScrollTarget } from "../lib/smoothScroll.ts";
-import { isExternalHref, isProtocolUrl } from "../lib/url.ts";
+import {
+  isExternalHref,
+  isProtocolUrl,
+  isValidExternalUrl,
+  sanitizeHref,
+} from "../lib/url.ts";
+import { extractGoogleDriveId, formatMediaUrl } from "../lib/media.ts";
 import { resolvePrimaryContact } from "../lib/contact.ts";
 
 const sampleItems = [
@@ -299,4 +306,65 @@ test("resolvePrimaryContact prioritizes WhatsApp over Email over Instagram and f
     label: "Hubungi via WhatsApp",
     isExternal: true,
   });
+});
+
+test("sanitizeHref and isValidExternalUrl block unsafe schemes and bare protocols", () => {
+  assert.equal(sanitizeHref("javascript:alert(1)"), "#");
+  assert.equal(sanitizeHref("data:text/html,<script>"), "#");
+  assert.equal(sanitizeHref("//evil.example"), "#");
+  assert.equal(sanitizeHref("https://example.com"), "https://example.com");
+  assert.equal(sanitizeHref("HTTPS://example.com"), "HTTPS://example.com");
+  assert.equal(sanitizeHref("mailto:hi@imnafis.id"), "mailto:hi@imnafis.id");
+  assert.equal(sanitizeHref("/galeri"), "/galeri");
+  assert.equal(sanitizeHref("#contact"), "#contact");
+
+  assert.equal(isExternalHref("HTTPS://example.com"), true);
+  assert.equal(isProtocolUrl("MAILTO:hi@imnafis.id"), true);
+  assert.equal(isValidExternalUrl("mailto:"), false);
+  assert.equal(isValidExternalUrl("tel:   "), false);
+  assert.equal(isValidExternalUrl("mailto:hi@imnafis.id"), true);
+});
+
+test("extractGoogleDriveId and formatMediaUrl never hijack non-Drive URLs or local paths", () => {
+  assert.equal(
+    extractGoogleDriveId("https://cdn.example.com/photo?id=12345"),
+    null,
+  );
+  assert.equal(
+    formatMediaUrl("https://cdn.example.com/photo?id=12345"),
+    "https://cdn.example.com/photo?id=12345",
+  );
+  assert.equal(extractGoogleDriveId("/og-image.png"), null);
+  assert.equal(formatMediaUrl("/og-image.png"), "/og-image.png");
+  assert.equal(formatMediaUrl("javascript:alert(1)"), "");
+  assert.equal(
+    formatMediaUrl("https://drive.google.com/file/d/AbC_123-xyz/view", 600),
+    "https://drive.google.com/thumbnail?sz=w600&id=AbC_123-xyz",
+  );
+  assert.equal(
+    formatMediaUrl("AbC_123-xyz", 400),
+    "https://drive.google.com/thumbnail?sz=w400&id=AbC_123-xyz",
+  );
+});
+
+test("resolvePrimaryContact ignores substring false positives like Saweria and Figma", () => {
+  const nonMessaging = [
+    { id: 1, title: "Saweria", url: "https://saweria.co/nafis" },
+    { id: 2, title: "Figma", url: "https://figma.com/@nafis" },
+  ];
+  assert.deepEqual(resolvePrimaryContact(nonMessaging), {
+    href: "https://saweria.co/nafis",
+    label: "Hubungi Saya",
+    isExternal: true,
+  });
+});
+
+test("parseRedisHashCounts drops fractional counts below 1 and pickClapsForItems filters IDs", () => {
+  assert.deepEqual(parseRedisHashCounts({ a: "0.5", b: "1.9", c: "0" }), {
+    b: 1,
+  });
+  assert.deepEqual(
+    pickClapsForItems([{ id: 2 }, { id: 4 }], { 2: 5, 4: 8, 99: 12 }),
+    { 2: 5, 4: 8 },
+  );
 });

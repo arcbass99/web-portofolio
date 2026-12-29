@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUpRight, X } from "lucide-react";
@@ -30,7 +30,20 @@ export function GalleryDetailModal({
   onClapCountChange,
 }: GalleryDetailModalProps) {
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
-  useBodyScrollLock(Boolean(item), { onEscape: onClose, compensateNavbar: true });
+  const handleClose = useCallback(() => {
+    setFailedSrc(null);
+    onClose();
+  }, [onClose]);
+
+  const videoEmbedUrl =
+    item?.media_type === "video" && item.media_url
+      ? formatVideoEmbedUrl(item.media_url)
+      : "";
+
+  useBodyScrollLock(Boolean(item), {
+    onEscape: handleClose,
+    compensateNavbar: true,
+  });
 
   return (
     <AnimatePresence>
@@ -48,7 +61,7 @@ export function GalleryDetailModal({
             type="button"
             aria-label="Tutup detail galeri"
             className="absolute inset-0 cursor-default bg-black/80 backdrop-blur-md"
-            onClick={onClose}
+            onClick={handleClose}
           />
 
           <motion.div
@@ -60,7 +73,7 @@ export function GalleryDetailModal({
           >
             <button
               type="button"
-              onClick={onClose}
+              onClick={handleClose}
               autoFocus
               aria-label="Tutup detail galeri"
               className={`absolute right-4 top-4 z-30 rounded-full border p-2 transition ${focusRing} border-white/10 bg-black/70 backdrop-blur-md text-white hover:bg-white/20`}
@@ -71,10 +84,10 @@ export function GalleryDetailModal({
             <div className="overflow-y-auto pr-2 h-full w-full">
               <div className="grid grid-cols-1 gap-5 lg:grid-cols-2 lg:gap-7">
                 <div className="relative aspect-video overflow-hidden rounded-xl bg-slate-900 md:rounded-2xl">
-                  {item.media_type === "video" && item.media_url ? (
+                  {videoEmbedUrl ? (
                     <>
                       <iframe
-                        src={formatVideoEmbedUrl(item.media_url)}
+                        src={videoEmbedUrl}
                         title={item.title || "Galeri video detail"}
                         className="h-full w-full border-0"
                         allow="autoplay; fullscreen"
@@ -83,7 +96,7 @@ export function GalleryDetailModal({
                       />
 
                       <GoogleCtaButton
-                        href={formatVideoEmbedUrl(item.media_url)}
+                        href={videoEmbedUrl}
                         target="_blank"
                         variant="light"
                         className="absolute bottom-3 left-3 z-10 shadow-xl"

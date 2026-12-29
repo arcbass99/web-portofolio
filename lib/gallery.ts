@@ -1,6 +1,6 @@
 import type { PortfolioItem } from "../types/content";
 
-export const DEFAULT_HOME_GALLERY_FALLBACK_LIMIT = 4;
+const DEFAULT_HOME_GALLERY_FALLBACK_LIMIT = 4;
 export const MAX_CLAPS_PER_ITEM = 10;
 
 export type GalleryMediaFilter = "all" | "image" | "video";
@@ -149,8 +149,9 @@ export function parseRedisHashCounts(raw: unknown): Record<string, number> {
     for (let i = 0; i + 1 < raw.length; i += 2) {
       const key = String(raw[i] ?? "");
       const parsed = Number(raw[i + 1]);
-      if (key && Number.isFinite(parsed) && parsed > 0) {
-        normalized[key] = Math.floor(parsed);
+      const count = Math.floor(parsed);
+      if (key && Number.isFinite(parsed) && count > 0) {
+        normalized[key] = count;
       }
     }
     return normalized;
@@ -158,10 +159,28 @@ export function parseRedisHashCounts(raw: unknown): Record<string, number> {
 
   for (const [key, value] of Object.entries(raw as Record<string, unknown>)) {
     const parsed = Number(value);
-    if (Number.isFinite(parsed) && parsed > 0) {
-      normalized[key] = Math.floor(parsed);
+    const count = Math.floor(parsed);
+    if (Number.isFinite(parsed) && count > 0) {
+      normalized[key] = count;
     }
   }
 
   return normalized;
+}
+
+/**
+ * Filters a Redis clap hash map down to only the IDs present in `items`.
+ */
+export function pickClapsForItems(
+  items: readonly { id: number }[],
+  allClaps: Record<string, number>,
+): Record<string, number> {
+  const picked: Record<string, number> = {};
+  for (const item of items) {
+    const key = String(item.id);
+    if (allClaps[key] !== undefined) {
+      picked[key] = allClaps[key];
+    }
+  }
+  return picked;
 }

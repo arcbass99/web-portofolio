@@ -13,13 +13,39 @@ const REDIS_KEYS = {
 const DAILY_IP_CLAP_LIMIT_PER_ITEM = 20;
 const CLAP_CAP_TTL_SECONDS = 86400;
 
+const RECORD_CLAP_SCRIPT = `
+local capKey = KEYS[1]
+local clapKey = KEYS[2]
+local itemField = ARGV[1]
+local safeDelta = tonumber(ARGV[2])
+local dailyLimit = tonumber(ARGV[3])
+local ttlSeconds = tonumber(ARGV[4])
+
+local usedToday = tonumber(redis.call("GET", capKey) or "0") or 0
+local remaining = dailyLimit - usedToday
+if remaining <= 0 then
+  local current = tonumber(redis.call("HGET", clapKey, itemField) or "0") or 0
+  return { current, 1 }
+end
+
+local appliedDelta = math.min(safeDelta, remaining)
+local newCount = redis.call("HINCRBY", clapKey, itemField, appliedDelta)
+redis.call("INCRBY", capKey, appliedDelta)
+if redis.call("TTL", capKey) < 0 then
+  redis.call("EXPIRE", capKey, ttlSeconds)
+end
+
+local limited = appliedDelta < safeDelta and 1 or 0
+return { newCount, limited }
+`;
+
 let cachedRedis: Redis | null | undefined;
 
 /**
  * Lazily creates an Upstash Redis client if KV env vars are available.
  * Returns null cleanly when running without Redis credentials.
  */
-export function getRedisClient(): Redis | null {
+function getRedisClient(): Redis | null {
   if (cachedRedis !== undefined) {
     return cachedRedis;
   }
@@ -121,43 +147,28 @@ export async function recordClapBatch(
     return { count: 0, limited: false, fallback: true };
   }
 
-  if (safeDelta <= 0) {
-    const current = Number(
-      (await redis.hget<number | string>(REDIS_KEYS.CLAPS, String(itemId))) ?? 0,
-    );
-    return { count: Number.isFinite(current) ? current : 0, limited: false };
-  }
-
-  const capKey = `clap_cap:${ipHash}:${itemId}`;
-
   try {
-    const usedToday = Number((await redis.get<number | string>(capKey)) ?? 0);
-    const remaining = Math.max(
-      0,
-      DAILY_IP_CLAP_LIMIT_PER_ITEM - (Number.isFinite(usedToday) ? usedToday : 0),
-    );
-
-    if (remaining <= 0) {
+    if (safeDelta <= 0) {
       const current = Number(
         (await redis.hget<number | string>(REDIS_KEYS.CLAPS, String(itemId))) ??
           0,
       );
-      return { count: Number.isFinite(current) ? current : 0, limited: true };
+      return { count: Number.isFinite(current) ? current : 0, limited: false };
     }
 
-    const appliedDelta = Math.min(safeDelta, remaining);
+    const capKey = `clap_cap:${ipHash}:${itemId}`;
+    const result = await redis.eval<[string, number, number, number], [number, number]>(
+      RECORD_CLAP_SCRIPT,
+      [capKey, REDIS_KEYS.CLAPS],
+      [String(itemId), safeDelta, DAILY_IP_CLAP_LIMIT_PER_ITEM, CLAP_CAP_TTL_SECONDS],
+    );
 
-    const pipe = redis.pipeline();
-    pipe.hincrby(REDIS_KEYS.CLAPS, String(itemId), appliedDelta);
-    pipe.incrby(capKey, appliedDelta);
-    pipe.expire(capKey, CLAP_CAP_TTL_SECONDS);
-
-    const results = await pipe.exec<[number, number, number]>();
-    const newCount = Number(results?.[0] ?? 0);
+    const newCount = Number(result?.[0] ?? 0);
+    const isLimited = Number(result?.[1] ?? 0) === 1;
 
     return {
       count: Number.isFinite(newCount) ? newCount : 0,
-      limited: appliedDelta < safeDelta,
+      limited: isLimited,
     };
   } catch (error) {
     console.error("Redis recordClapBatch error:", error);

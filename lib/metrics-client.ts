@@ -1,5 +1,5 @@
 import type { MetricsEventPayload } from "./validations";
-import { MAX_CLAPS_PER_ITEM } from "./gallery";
+import { clampClapDelta } from "./gallery";
 
 const CLAP_STORAGE_KEY = "imnafis_galeri_claps_v1";
 
@@ -9,7 +9,7 @@ export type SifanReactDetail = {
   clapsAdded?: number;
 };
 
-export const isLikelyBot = (): boolean => {
+const isLikelyBot = (): boolean => {
   if (typeof navigator === "undefined") return true;
   return Boolean(navigator.webdriver);
 };
@@ -109,32 +109,32 @@ export async function postClapBatch(
   }
 }
 
-export function getLocalUserClaps(itemId: number): number {
-  if (typeof window === "undefined") return 0;
-
+function readClapStorageMap(): Record<string, number> {
   try {
     const raw = window.localStorage.getItem(CLAP_STORAGE_KEY);
-    if (!raw) return 0;
-    const map = JSON.parse(raw) as Record<string, number>;
-    const val = Number(map[String(itemId)] ?? 0);
-    return Number.isFinite(val)
-      ? Math.min(MAX_CLAPS_PER_ITEM, Math.max(0, Math.floor(val)))
-      : 0;
+    if (!raw) return {};
+    const parsed: unknown = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      return {};
+    }
+    return parsed as Record<string, number>;
   } catch {
-    return 0;
+    return {};
   }
+}
+
+export function getLocalUserClaps(itemId: number): number {
+  if (typeof window === "undefined") return 0;
+  const map = readClapStorageMap();
+  return clampClapDelta(Number(map[String(itemId)] ?? 0));
 }
 
 export function saveLocalUserClaps(itemId: number, claps: number): void {
   if (typeof window === "undefined") return;
 
   try {
-    const raw = window.localStorage.getItem(CLAP_STORAGE_KEY);
-    const map: Record<string, number> = raw ? (JSON.parse(raw) as Record<string, number>) : {};
-    map[String(itemId)] = Math.min(
-      MAX_CLAPS_PER_ITEM,
-      Math.max(0, Math.floor(claps)),
-    );
+    const map = readClapStorageMap();
+    map[String(itemId)] = clampClapDelta(claps);
     window.localStorage.setItem(CLAP_STORAGE_KEY, JSON.stringify(map));
     window.dispatchEvent(new Event("imnafis:claps-sync"));
   } catch {
@@ -144,17 +144,11 @@ export function saveLocalUserClaps(itemId: number, claps: number): void {
 
 export function getSessionTotalUserClaps(): number {
   if (typeof window === "undefined") return 0;
-  try {
-    const raw = window.localStorage.getItem(CLAP_STORAGE_KEY);
-    if (!raw) return 0;
-    const map = JSON.parse(raw) as Record<string, number>;
-    return Object.values(map).reduce(
-      (sum, v) => sum + (Number.isFinite(Number(v)) ? Number(v) : 0),
-      0,
-    );
-  } catch {
-    return 0;
-  }
+  const map = readClapStorageMap();
+  return Object.values(map).reduce(
+    (sum, v) => sum + clampClapDelta(Number(v)),
+    0,
+  );
 }
 
 export function notifySifan(detail: SifanReactDetail): void {

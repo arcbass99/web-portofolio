@@ -53,6 +53,8 @@ export function ClapButton({
   const [limitReached, setLimitReached] = useState(false);
 
   const pendingDeltaRef = useRef(0);
+  const inFlightDeltaRef = useRef(0);
+  const mountedRef = useRef(true);
   const debounceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const uiTimersRef = useRef<Set<ReturnType<typeof setTimeout>>>(new Set());
   const burstSeqRef = useRef(0);
@@ -87,23 +89,38 @@ export function ClapButton({
         return;
       }
 
-      void postClapBatch(itemId, delta).then((res) => {
-        if (!res || res.fallback) return;
-        if (res.limited) {
-          setLimitReached(true);
-        }
-        if (res.count > 0) {
-          onCountChange(itemId, res.count + pendingDeltaRef.current);
-        }
-      });
+      inFlightDeltaRef.current += delta;
+
+      void postClapBatch(itemId, delta)
+        .then((res) => {
+          if (!res || res.fallback || !mountedRef.current) return;
+          if (res.limited) {
+            setLimitReached(true);
+            scheduleTimeout(() => {
+              if (mountedRef.current) setLimitReached(false);
+            }, 1400);
+          }
+          if (res.count > 0) {
+            const remainingInFlight = Math.max(0, inFlightDeltaRef.current - delta);
+            onCountChange(
+              itemId,
+              res.count + pendingDeltaRef.current + remainingInFlight,
+            );
+          }
+        })
+        .finally(() => {
+          inFlightDeltaRef.current = Math.max(0, inFlightDeltaRef.current - delta);
+        });
     },
-    [itemId, onCountChange],
+    [itemId, onCountChange, scheduleTimeout],
   );
 
   // Ensure rapid modal close right after tapping never drops pending claps
   useEffect(() => {
+    mountedRef.current = true;
     const timers = uiTimersRef.current;
     return () => {
+      mountedRef.current = false;
       for (const id of timers) clearTimeout(id);
       timers.clear();
       flushPendingClaps(true);

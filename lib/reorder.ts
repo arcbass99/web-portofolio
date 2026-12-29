@@ -22,27 +22,37 @@ export const HIGHLIGHT_CATEGORY_ORDER: readonly ProfileHighlightCategory[] = [
   "skill",
 ];
 
-const HIGHLIGHT_CATEGORY_RANK: Record<ProfileHighlightCategory, number> = {
-  education: 1,
-  achievement: 2,
-  leadership: 3,
-  skill: 4,
-};
+const HIGHLIGHT_CATEGORY_RANK: Record<ProfileHighlightCategory, number> =
+  HIGHLIGHT_CATEGORY_ORDER.reduce(
+    (acc, category, index) => {
+      acc[category] = index + 1;
+      return acc;
+    },
+    {} as Record<ProfileHighlightCategory, number>,
+  );
+
+function compareSortOrder<T extends SortableRecord>(
+  first: T,
+  second: T,
+  tieBreaker: "asc" | "desc" = "asc",
+): number {
+  const firstOrder = first.sort_order ?? 100;
+  const secondOrder = second.sort_order ?? 100;
+
+  if (firstOrder !== secondOrder) {
+    return firstOrder - secondOrder;
+  }
+
+  return tieBreaker === "desc" ? second.id - first.id : first.id - second.id;
+}
 
 export function sortByOrder<T extends SortableRecord>(
   items: readonly T[],
   tieBreaker: "asc" | "desc" = "asc",
 ): T[] {
-  return [...items].sort((first, second) => {
-    const firstOrder = first.sort_order ?? 100;
-    const secondOrder = second.sort_order ?? 100;
-
-    if (firstOrder !== secondOrder) {
-      return firstOrder - secondOrder;
-    }
-
-    return tieBreaker === "desc" ? second.id - first.id : first.id - second.id;
-  });
+  return [...items].sort((first, second) =>
+    compareSortOrder(first, second, tieBreaker),
+  );
 }
 
 export function sortProfileHighlights(
@@ -56,14 +66,7 @@ export function sortProfileHighlights(
       return firstCategory - secondCategory;
     }
 
-    const firstOrder = first.sort_order ?? 100;
-    const secondOrder = second.sort_order ?? 100;
-
-    if (firstOrder !== secondOrder) {
-      return firstOrder - secondOrder;
-    }
-
-    return first.id - second.id;
+    return compareSortOrder(first, second, "asc");
   });
 }
 
@@ -97,7 +100,7 @@ export function reorderByIds<T extends SortableRecord>(
   const patches: SortOrderPatch[] = [];
 
   for (const item of reordered) {
-    const nextOrder = item.sort_order ?? step;
+    const nextOrder = item.sort_order;
     if (previousById.get(item.id) !== nextOrder) {
       patches.push({ id: item.id, sort_order: nextOrder });
     }

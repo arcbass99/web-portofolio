@@ -6,7 +6,7 @@ import { ArrowUpRight, Play } from "lucide-react";
 import type { AboutMe, SocialLink } from "../../types/content";
 import { formatMediaUrl, isGoogleDriveMediaUrl } from "../../lib/media";
 import { smoothScrollToId } from "../../lib/smoothScroll";
-import { isExternalHref, isProtocolUrl } from "../../lib/url";
+import { isExternalHref, isProtocolUrl, sanitizeHref } from "../../lib/url";
 import { BlurText } from "./BlurText";
 import { LiquidShaderBackground } from "../ui/LiquidShaderBackground";
 import { AmbientAuroraOrb } from "../ui/AmbientAuroraOrb";
@@ -87,7 +87,7 @@ export function HeroSection({
   return (
     <section
       id="home"
-      className="relative flex min-h-[90vh] w-full flex-col overflow-hidden bg-[#0b0d0e]"
+      className="relative flex min-h-0 lg:min-h-[90vh] w-full flex-col overflow-hidden bg-[#0b0d0e]"
     >
       {/* ── Liquid Shader Background ── */}
       <LiquidShaderBackground />
@@ -107,19 +107,9 @@ export function HeroSection({
       />
 
       {/* ── Main Content (Side-by-Side, Standardized Proportions) ── */}
-      <div className="relative z-10 mx-auto grid w-full max-w-6xl flex-1 grid-cols-1 items-center gap-10 lg:gap-14 px-6 lg:px-12 lg:grid-cols-[58%_38%] pt-24 pb-8 lg:pb-6 min-h-[90vh]">
+      <div className="relative z-10 mx-auto grid w-full max-w-6xl flex-1 grid-cols-1 items-start lg:items-center gap-8 lg:gap-14 px-6 lg:px-12 lg:grid-cols-[58%_38%] pt-[calc(4.5rem+env(safe-area-inset-top))] sm:pt-20 lg:pt-24 pb-6 lg:pb-6 lg:min-h-[90vh]">
         {/* ── Left Column: Text ── */}
         <div className="flex flex-col items-start text-left">
-          {/* Status Eyebrow Badge */}
-          <motion.div {...blurFadeIn(0.35)} className="mb-5">
-            <div className="apple-liquid-glass inline-flex items-center gap-2 rounded-full px-3.5 py-1">
-              <span className="flex h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
-              <span className="type-caption font-medium uppercase tracking-wider text-white/90 font-body">
-                Open for Collaboration
-              </span>
-            </div>
-          </motion.div>
-
           {/* Display Hero Headline */}
           <h1 className="type-hero font-heading font-semibold text-white leading-[1.08] tracking-tight max-w-2xl">
             <BlurText text={about?.headline || "Hai, saya Nafis"} />
@@ -150,7 +140,7 @@ export function HeroSection({
             <GoogleCtaButton
               onClick={scrollToGaleri}
               focusRing={focusRing}
-              variant="glass"
+              variant="dark"
             >
               <span>Lihat Galeri</span>
               <Play className="h-3.5 w-3.5" fill="currentColor" />
@@ -202,21 +192,25 @@ export function HeroSection({
               </div>
               <div className="relative w-[110%] lg:w-[120%] overflow-hidden mt-1.5 py-3 -my-3 [mask-image:linear-gradient(to_right,transparent,black_15%,black_85%,transparent)] pointer-events-none">
                 <div
-                  className="flex w-max items-center gap-12 pr-12 animate-marquee hover:[animation-play-state:paused] group/marquee pointer-events-auto"
+                  className="flex w-max items-center gap-12 pr-12 animate-marquee hover:[animation-play-state:paused] focus-within:[animation-play-state:paused] group/marquee pointer-events-auto"
                   style={{ animationDuration: `${halfCopies * 7.5}s` }}
                 >
                   {Array.from({ length: halfCopies * 2 })
                     .flatMap(() => socials)
                     .map((link, idx) => {
+                      const isClone = idx >= socials.length;
+                      const safeUrl = sanitizeHref(link.url);
                       const isExternal =
-                        isExternalHref(link.url) && !isProtocolUrl(link.url);
+                        isExternalHref(safeUrl) && !isProtocolUrl(safeUrl);
                       return (
                         <a
                           key={`${link.id}-${idx}`}
-                          href={link.url || "#"}
+                          href={safeUrl}
                           target={isExternal ? "_blank" : undefined}
                           rel={isExternal ? "noopener noreferrer" : undefined}
-                          className="font-heading font-semibold type-subheading text-white/70 tracking-tight transition-all duration-300 group-hover/marquee:opacity-30 hover:!opacity-100 hover:!text-blue-400 hover:drop-shadow-[0_0_14px_rgba(66,133,244,0.5)]"
+                          aria-hidden={isClone || undefined}
+                          tabIndex={isClone ? -1 : undefined}
+                          className={`font-heading font-semibold type-subheading text-white/70 tracking-tight transition-all duration-300 group-hover/marquee:opacity-30 hover:!opacity-100 hover:!text-blue-400 hover:drop-shadow-[0_0_14px_rgba(66,133,244,0.5)] rounded-sm ${focusRing}`}
                         >
                           {link.title}
                         </a>
@@ -230,7 +224,7 @@ export function HeroSection({
       </div>
 
       {/* Compact Spacer to balance parallax transition */}
-      <div className="h-[16vh] lg:h-[22vh] w-full shrink-0" />
+      <div className="h-10 lg:h-[22vh] w-full shrink-0" />
     </section>
   );
 }

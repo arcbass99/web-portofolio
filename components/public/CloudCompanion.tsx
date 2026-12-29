@@ -6,6 +6,7 @@ import { animate, motion, AnimatePresence, useMotionValue } from "framer-motion"
 import { X, CornerDownRight, RotateCcw } from "lucide-react";
 
 const emptySubscribe = () => () => {};
+import { PUBLIC_FOCUS_RING } from "../../lib/constants";
 import {
   isProgrammaticScrolling,
   smoothScrollTo,
@@ -726,8 +727,43 @@ export function CloudCompanion({
       }
     };
 
+      let initRafId: number | null = null;
+      if (context.page === "home") {
+        initRafId = window.requestAnimationFrame(() => {
+          const docHeight = document.documentElement.scrollHeight;
+          const winHeight = window.innerHeight;
+          const mid = winHeight * 0.45;
+          let matchedId: string | null = null;
+          for (const id of [
+            "contact",
+            "services",
+            "galeri",
+            "track-record",
+            "home",
+          ]) {
+            const el = document.getElementById(id);
+            if (!el) continue;
+            const r = el.getBoundingClientRect();
+            if (r.top <= mid && r.bottom >= mid) {
+              matchedId = id;
+              break;
+            }
+          }
+          if (!matchedId && window.scrollY + winHeight >= docHeight - 120) {
+            matchedId = "contact";
+          }
+          if (matchedId) {
+            lastSection.current = matchedId;
+            setActiveSectionLabel(SECTION_LABELS[matchedId] || "Beranda");
+          }
+        });
+      }
+
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    return () => {
+      if (initRafId !== null) window.cancelAnimationFrame(initRafId);
+      window.removeEventListener("scroll", onScroll);
+    };
   }, [mounted, react, context.page]);
 
   // Gentle hover petting → love
@@ -898,7 +934,7 @@ export function CloudCompanion({
 
       interactionCountRef.current += 1;
 
-      if (!isTourOpen) {
+      if (!tourOpenRef.current) {
         setIsTourOpen(true);
         const prompt =
           interactionCountRef.current % 4 === 0
@@ -1007,7 +1043,7 @@ export function CloudCompanion({
             };
 
   const tourChipBase =
-    "rounded-full border px-2.5 py-1 type-micro font-body font-medium transition-colors cursor-pointer";
+    `rounded-full border px-2.5 py-1 type-micro font-body font-medium transition-colors cursor-pointer ${PUBLIC_FOCUS_RING}`;
   const tourChipNeutral = `${tourChipBase} border-white/15 bg-white/5 text-white/85 hover:bg-white/15`;
   const tourChipBlue = `${tourChipBase} border-blue-400/25 bg-blue-500/15 text-blue-200 hover:bg-blue-500/25`;
   const tourChipViolet = `${tourChipBase} border-violet-400/25 bg-violet-500/15 text-violet-200 hover:bg-violet-500/25`;
@@ -1391,7 +1427,7 @@ export function CloudCompanion({
                 animate={bodyAnimate}
                 transition={bodyTransition}
                 whileTap={{ scale: 0.9 }}
-                className="relative h-[68px] w-[88px] sm:h-[76px] sm:w-[98px] cursor-grab active:cursor-grabbing focus:outline-none"
+                className={`relative h-[68px] w-[88px] sm:h-[76px] sm:w-[98px] cursor-grab active:cursor-grabbing rounded-full ${PUBLIC_FOCUS_RING}`}
               >
                 {/* Mood-reactive ambient halo */}
                 <div

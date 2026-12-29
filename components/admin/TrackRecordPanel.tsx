@@ -12,6 +12,7 @@ import type {
 } from "../../types/content";
 import { GoogleCtaButton } from "../ui/GoogleCtaButton";
 import { DragHandle, SortableGrid, SortableItem } from "./SortableList";
+import { ADMIN_INPUT_CLASS, ADMIN_LABEL_CLASS } from "./adminStyles";
 
 type TrackRecordPanelProps = {
   editingHighlightId: number | null;
@@ -91,7 +92,7 @@ export function TrackRecordPanel({
     }));
 
   return (
-    <div className="animate-in fade-in slide-in-from-bottom-2 duration-300">
+    <div>
       <div className="mb-3 flex flex-col sm:flex-row sm:items-end justify-between gap-2">
         <div>
           <h1 className="type-heading font-heading font-semibold text-white tracking-tight leading-tight">
@@ -108,7 +109,8 @@ export function TrackRecordPanel({
           <button
             type="button"
             onClick={() => setFilterCategory("all")}
-            className={`rounded-full px-3 py-1 type-body-sm font-medium transition-colors cursor-pointer ${
+            aria-pressed={filterCategory === "all"}
+            className={`rounded-full px-3 py-1 type-body-sm font-medium transition-colors cursor-pointer ${focusRing} ${
               filterCategory === "all"
                 ? "bg-white text-black font-semibold"
                 : "bg-white/5 text-white/60 hover:bg-white/10 hover:text-white"
@@ -123,7 +125,8 @@ export function TrackRecordPanel({
                 type="button"
                 key={cat}
                 onClick={() => setFilterCategory(cat)}
-                className={`rounded-full px-3 py-1 type-body-sm font-medium transition-colors cursor-pointer ${
+                aria-pressed={filterCategory === cat}
+                className={`rounded-full px-3 py-1 type-body-sm font-medium transition-colors cursor-pointer ${focusRing} ${
                   filterCategory === cat
                     ? "bg-white text-black font-semibold"
                     : "bg-white/5 text-white/60 hover:bg-white/10 hover:text-white"
@@ -138,7 +141,13 @@ export function TrackRecordPanel({
 
       <div className="grid grid-cols-1 xl:grid-cols-[360px_1fr] gap-4 items-start">
         {/* Left: Compact Sticky Form */}
-        <div className="solid-frost border border-white/12 bg-[#141619] shadow-xl p-4 rounded-2xl space-y-3 xl:sticky xl:top-16">
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            onSaveHighlight();
+          }}
+          className="solid-frost border border-white/12 bg-[#141619] shadow-xl p-4 rounded-2xl space-y-3 xl:sticky xl:top-16"
+        >
           <div className="flex items-center justify-between">
             <h3 className="font-semibold type-caption uppercase tracking-wider text-blue-400 font-body">
               {editingHighlightId !== null
@@ -155,10 +164,7 @@ export function TrackRecordPanel({
           {/* Row 1: Kategori + Urutan Tampil */}
           <div className="grid grid-cols-[1fr_95px] gap-2.5">
             <div>
-              <label
-                htmlFor="highlightCategory"
-                className="type-caption font-medium uppercase tracking-wider text-blue-400 mb-1 block font-body"
-              >
+              <label htmlFor="highlightCategory" className={ADMIN_LABEL_CLASS}>
                 Kategori
               </label>
               <select
@@ -170,7 +176,7 @@ export function TrackRecordPanel({
                 }
                 aria-label="Pilih kategori track record"
                 title="Pilih kategori track record"
-                className="w-full bg-[#0b0d0e] border border-white/15 text-white px-3 py-2 rounded-xl type-body outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-400/20 disabled:cursor-not-allowed disabled:opacity-60 transition-all"
+                className={ADMIN_INPUT_CLASS}
               >
                 {HIGHLIGHT_CATEGORY_ORDER.map((category) => (
                   <option key={category} value={category}>
@@ -181,10 +187,7 @@ export function TrackRecordPanel({
             </div>
 
             <div>
-              <label
-                htmlFor="highlightSortOrder"
-                className="type-caption font-medium uppercase tracking-wider text-blue-400 mb-1 block font-body"
-              >
+              <label htmlFor="highlightSortOrder" className={ADMIN_LABEL_CLASS}>
                 Urutan
               </label>
               <input
@@ -195,17 +198,14 @@ export function TrackRecordPanel({
                 disabled={saving}
                 onChange={(event) => setHSortOrder(event.target.value)}
                 placeholder="1"
-                className="w-full bg-[#0b0d0e] border border-white/15 text-white px-3 py-2 rounded-xl type-body outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-400/20 disabled:cursor-not-allowed disabled:opacity-60 transition-all"
+                className={ADMIN_INPUT_CLASS}
               />
             </div>
           </div>
 
           {/* Row 2: Judul / Nama Keahlian */}
           <div>
-            <label
-              htmlFor="highlightTitle"
-              className="type-caption font-medium uppercase tracking-wider text-blue-400 mb-1 block font-body"
-            >
+            <label htmlFor="highlightTitle" className={ADMIN_LABEL_CLASS}>
               {isSkill ? "Nama Keahlian" : "Judul"}
             </label>
             <input
@@ -214,7 +214,7 @@ export function TrackRecordPanel({
               disabled={saving}
               onChange={(event) => setHTitle(event.target.value)}
               placeholder={isSkill ? "Analytical Thinking" : "Judul item"}
-              className="w-full bg-[#0b0d0e] border border-white/15 text-white px-3 py-2 rounded-xl type-body outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-400/20 disabled:cursor-not-allowed disabled:opacity-60 transition-all"
+              className={ADMIN_INPUT_CLASS}
             />
           </div>
 
@@ -222,10 +222,7 @@ export function TrackRecordPanel({
           {!isSkill && (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <div>
-                <label
-                  htmlFor="highlightPeriod"
-                  className="type-caption font-medium uppercase tracking-wider text-blue-400 mb-1 block font-body"
-                >
+                <label htmlFor="highlightPeriod" className={ADMIN_LABEL_CLASS}>
                   Periode / Tahun
                 </label>
                 <input
@@ -234,15 +231,12 @@ export function TrackRecordPanel({
                   disabled={saving}
                   onChange={(event) => setHPeriod(event.target.value)}
                   placeholder="2024-2026"
-                  className="w-full bg-[#0b0d0e] border border-white/15 text-white px-3 py-2 rounded-xl type-body outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-400/20 disabled:cursor-not-allowed disabled:opacity-60 transition-all"
+                  className={ADMIN_INPUT_CLASS}
                 />
               </div>
 
               <div>
-                <label
-                  htmlFor="highlightImage"
-                  className="type-caption font-medium uppercase tracking-wider text-blue-400 mb-1 block font-body"
-                >
+                <label htmlFor="highlightImage" className={ADMIN_LABEL_CLASS}>
                   ID Drive Foto
                 </label>
                 <div className="flex items-center gap-2">
@@ -252,7 +246,7 @@ export function TrackRecordPanel({
                     disabled={saving}
                     onChange={(event) => setHImageUrl(event.target.value)}
                     placeholder="Opsional"
-                    className="w-full bg-[#0b0d0e] border border-white/15 text-white px-3 py-2 rounded-xl type-body outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-400/20 disabled:cursor-not-allowed disabled:opacity-60 transition-all"
+                    className={ADMIN_INPUT_CLASS}
                   />
                   {imagePreviewUrl && (
                     <div
@@ -274,10 +268,7 @@ export function TrackRecordPanel({
           {/* Row 4 (Non-skill): Deskripsi */}
           {!isSkill && (
             <div>
-              <label
-                htmlFor="highlightDescription"
-                className="type-caption font-medium uppercase tracking-wider text-blue-400 mb-1 block font-body"
-              >
+              <label htmlFor="highlightDescription" className={ADMIN_LABEL_CLASS}>
                 Deskripsi
               </label>
               <textarea
@@ -287,7 +278,7 @@ export function TrackRecordPanel({
                 rows={2}
                 onChange={(event) => setHDescription(event.target.value)}
                 placeholder="Deskripsi singkat..."
-                className="w-full bg-[#0b0d0e] border border-white/15 text-white px-3 py-2 rounded-xl type-body outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-400/20 resize-none transition-all leading-relaxed"
+                className={`${ADMIN_INPUT_CLASS} resize-none leading-relaxed`}
               />
             </div>
           )}
@@ -295,7 +286,7 @@ export function TrackRecordPanel({
           {/* Submit & Cancel Buttons */}
           <div className="pt-1 flex items-center gap-2">
             <GoogleCtaButton
-              onClick={onSaveHighlight}
+              type="submit"
               disabled={saving}
               variant="light"
               focusRing={focusRing}
@@ -321,7 +312,7 @@ export function TrackRecordPanel({
               </button>
             )}
           </div>
-        </div>
+        </form>
 
         {/* Right: Categorized Items (Compact Cards & Skill Chips) */}
         <div className="space-y-4">
@@ -365,7 +356,7 @@ export function TrackRecordPanel({
                     <SortableItem
                       key={highlight.id}
                       id={highlight.id}
-                      disabled={saving}
+                      disabled={saving || items.length < 2}
                       className="solid-frost inline-flex items-center gap-1.5 rounded-full border border-white/12 bg-[#141619] pl-2 pr-2 py-1.5 shadow-sm hover:border-white/25 transition-colors"
                     >
                       {({ dragHandleProps }) => (
@@ -424,7 +415,7 @@ export function TrackRecordPanel({
                       key={highlight.id}
                       as="article"
                       id={highlight.id}
-                      disabled={saving}
+                      disabled={saving || items.length < 2}
                       className="solid-frost border border-white/10 bg-[#141619] p-3 rounded-xl flex items-center justify-between gap-2 shadow-md hover:border-white/20 transition-colors"
                     >
                       {({ dragHandleProps }) => (

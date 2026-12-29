@@ -5,6 +5,7 @@ import { useCallback, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import type { ReactNode } from "react";
 import { Award, GraduationCap, Users, Maximize2, X } from "lucide-react";
+import { PUBLIC_FOCUS_RING } from "../../lib/constants";
 import { useBodyScrollLock } from "../../lib/hooks";
 import { formatMediaUrl, isGoogleDriveMediaUrl } from "../../lib/media";
 import { HIGHLIGHT_CATEGORY_ORDER, sortByOrder } from "../../lib/reorder";
@@ -199,6 +200,13 @@ export function TrackRecordSection({ highlights }: TrackRecordSectionProps) {
                       transformOrigin: "center center",
                       willChange: "transform",
                     }}
+                    role="button"
+                    tabIndex={0}
+                    aria-label={
+                      isActive
+                        ? `Buka detail kategori ${categoryConfig[cat].title}`
+                        : `Pilih kategori ${categoryConfig[cat].title}`
+                    }
                     onClick={() => {
                       if (isActive) {
                         setExpandedCategory(cat);
@@ -206,7 +214,17 @@ export function TrackRecordSection({ highlights }: TrackRecordSectionProps) {
                         setActiveIndex(idx);
                       }
                     }}
-                    className="solid-frost relative w-full h-full rounded-[1.6rem] p-5 flex flex-col justify-between overflow-hidden cursor-pointer shadow-[0_20px_50px_rgba(0,0,0,0.85)] border border-white/12 bg-[#141619] group"
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        if (isActive) {
+                          setExpandedCategory(cat);
+                        } else {
+                          setActiveIndex(idx);
+                        }
+                      }
+                    }}
+                    className={`solid-frost relative w-full h-full rounded-[1.6rem] p-5 flex flex-col justify-between overflow-hidden cursor-pointer shadow-[0_20px_50px_rgba(0,0,0,0.85)] border border-white/12 bg-[#141619] group ${PUBLIC_FOCUS_RING}`}
                   >
                     {/* Opacity dimming scrim replaces expensive animated CSS filter */}
                     <div
@@ -274,7 +292,7 @@ export function TrackRecordSection({ highlights }: TrackRecordSectionProps) {
                           setExpandedCategory(cat);
                         }}
                         aria-label={`Buka detail kategori ${categoryConfig[cat].title}`}
-                        className="absolute bottom-5 right-5 p-2 bg-white/12 rounded-full hover:bg-white/22 transition-colors text-white z-30 cursor-pointer"
+                        className={`absolute bottom-5 right-5 p-2 bg-white/12 rounded-full hover:bg-white/22 transition-colors text-white z-30 cursor-pointer ${PUBLIC_FOCUS_RING}`}
                       >
                         <Maximize2 size={15} />
                       </button>
@@ -292,7 +310,7 @@ export function TrackRecordSection({ highlights }: TrackRecordSectionProps) {
                 type="button"
                 key={`dot-${cat}`}
                 onClick={() => setActiveIndex(idx)}
-                className={`rounded-full transition-[width,background-color] duration-300 ease-out cursor-pointer ${
+                className={`rounded-full transition-[width,background-color] duration-300 ease-out cursor-pointer ${PUBLIC_FOCUS_RING} ${
                   idx === activeIndex
                     ? `w-6 h-1.5 ${categoryConfig[cat].bg}`
                     : "w-1.5 h-1.5 bg-white/20 hover:bg-white/40"
@@ -331,9 +349,10 @@ export function TrackRecordSection({ highlights }: TrackRecordSectionProps) {
             >
               <button
                 type="button"
+                autoFocus
                 onClick={() => setExpandedCategory(null)}
                 aria-label="Tutup detail kategori"
-                className="absolute top-5 right-5 p-2 bg-white/10 rounded-full hover:bg-white/20 transition-colors text-white z-20"
+                className={`absolute top-5 right-5 p-2 bg-white/10 rounded-full hover:bg-white/20 transition-colors text-white z-20 ${PUBLIC_FOCUS_RING}`}
               >
                 <X size={18} />
               </button>
@@ -407,7 +426,11 @@ export function TrackRecordSection({ highlights }: TrackRecordSectionProps) {
                 "linear-gradient(to right, transparent, black 15%, black 85%, transparent)",
             }}
           >
+            <span className="sr-only">
+              Keahlian inti: {grouped.skill.map((s) => s.title).join(", ")}
+            </span>
             <svg
+              aria-hidden="true"
               width="100%"
               height="100%"
               viewBox="0 0 3000 80"

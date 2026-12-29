@@ -5,7 +5,7 @@ import { motion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 import { formatMediaUrl, isGoogleDriveMediaUrl } from "../../lib/media";
 import { notifySifan, trackOncePerSession } from "../../lib/metrics-client";
-import { isExternalHref, isProtocolUrl } from "../../lib/url";
+import { isExternalHref, isProtocolUrl, sanitizeHref } from "../../lib/url";
 import type { ServiceItem } from "../../types/content";
 import { AmbientAuroraOrb } from "../ui/AmbientAuroraOrb";
 
@@ -38,7 +38,7 @@ export function ServicesSection({
           </span>
         </div>
 
-        <div className="mb-8 md:mb-10 flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div className="mb-6 md:mb-10 flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div>
             <h2 className="font-heading font-semibold text-white type-heading leading-tight tracking-tight">
               Produk dan Layanan
@@ -49,10 +49,11 @@ export function ServicesSection({
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mt-8">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3 md:gap-5 mt-6 md:mt-8">
           {services.map((service, index) => {
-            const isExternal = isExternalHref(service.target_url);
-            const isProtocolLink = isProtocolUrl(service.target_url);
+            const safeTargetUrl = sanitizeHref(service.target_url);
+            const isExternal = isExternalHref(safeTargetUrl);
+            const isProtocolLink = isProtocolUrl(safeTargetUrl);
 
             return (
               <motion.div
@@ -64,7 +65,7 @@ export function ServicesSection({
                 className="h-full"
               >
                 <a
-                  href={service.target_url || "#"}
+                  href={safeTargetUrl}
                   target={isExternal && !isProtocolLink ? "_blank" : undefined}
                   rel={isExternal && !isProtocolLink ? "noopener noreferrer" : undefined}
                   onClick={() => {
@@ -79,7 +80,7 @@ export function ServicesSection({
                     });
                   }}
                   aria-label={`Kunjungi ${service.title || "produk"}`}
-                  className={`group relative h-full solid-frost rounded-[1.6rem] p-5 flex flex-col justify-between gap-5 items-start overflow-hidden transition-[transform,border-color,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1.5 hover:border-white/22 hover:shadow-[0_20px_45px_rgba(0,0,0,0.85)] border border-white/12 bg-[#141619] active:scale-[0.98] will-change-transform ${focusRing}`}
+                  className={`group relative h-full solid-frost rounded-2xl md:rounded-[1.6rem] p-3.5 md:p-5 flex flex-row md:flex-col items-center md:items-start md:justify-between gap-3.5 md:gap-5 overflow-hidden transition-[transform,border-color,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1.5 hover:border-white/22 hover:shadow-[0_20px_45px_rgba(0,0,0,0.85)] border border-white/12 bg-[#141619] active:scale-[0.98] will-change-transform ${focusRing}`}
                 >
                 {/* Subtle Aurora Glow Effect */}
                 <div
@@ -103,7 +104,7 @@ export function ServicesSection({
                 </div>
 
                 {/* Icon */}
-                <div className="relative z-10 rounded-xl h-11 w-11 flex items-center justify-center border border-white/10 bg-white/5 shadow-md transition-transform duration-500 group-hover:scale-105">
+                <div className="relative z-10 shrink-0 rounded-xl h-11 w-11 flex items-center justify-center border border-white/10 bg-white/5 shadow-md transition-transform duration-500 group-hover:scale-105">
                   {service.image_url ? (() => {
                     const iconSrc = formatMediaUrl(service.image_url, 128);
                     return (
@@ -125,19 +126,26 @@ export function ServicesSection({
                 </div>
 
                 {/* Bottom */}
-                <div className="relative z-10 w-full">
-                  <h3 className="font-heading font-semibold text-white type-subheading tracking-tight leading-snug transition-colors duration-300 group-hover:text-blue-200">
+                <div className="relative z-10 min-w-0 flex-1 md:w-full">
+                  <h3 className="font-heading font-semibold text-white type-subheading tracking-tight leading-snug truncate md:whitespace-normal transition-colors duration-300 group-hover:text-blue-200">
                     {service.title || "Produk"}
                   </h3>
-                  <p className="mt-2 type-body text-white/70 font-body leading-relaxed">
+                  <p className="mt-0.5 md:mt-2 type-body text-white/70 font-body leading-snug md:leading-relaxed line-clamp-2 md:line-clamp-none">
                     {service.description ||
                       "Klik untuk melihat detail penawaran ini."}
                   </p>
 
-                  <div className="mt-4 inline-flex items-center gap-1.5 type-caption font-semibold uppercase tracking-wider text-blue-400 transition-all duration-300 group-hover:translate-x-0.5">
+                  <div className="hidden md:inline-flex mt-4 items-center gap-1.5 type-caption font-semibold uppercase tracking-wider text-blue-400 transition-all duration-300 group-hover:translate-x-0.5">
                     Kunjungi <ArrowRight size={13} />
                   </div>
                 </div>
+
+                {/* Mobile trailing arrow */}
+                <ArrowRight
+                  size={16}
+                  aria-hidden="true"
+                  className="md:hidden relative z-10 shrink-0 text-blue-400/80 transition-transform duration-300 group-hover:translate-x-0.5"
+                />
               </a>
             </motion.div>
           );

@@ -30,6 +30,7 @@ import {
   fetchAdminAnalytics,
   fetchAdminData,
   getAdminSession,
+  isJwtFutureError,
   saveAbout,
   setPortfolioFeatured,
   signOutGlobally,
@@ -123,53 +124,68 @@ export default function AdminDashboard() {
     setNotice({ type, message });
   }, []);
 
-  const initializeAdmin = useCallback(async () => {
-    try {
-      const session = await getAdminSession();
+  const initializeAdmin = useCallback(
+    async (isCancelled: () => boolean) => {
+      try {
+        const session = await getAdminSession();
 
-      if (!session) {
+        if (isCancelled()) return;
+
+        if (!session) {
+          router.replace("/admin/login");
+          return;
+        }
+      } catch (error) {
+        if (isCancelled()) return;
+        showNotice(
+          "error",
+          `Gagal memeriksa sesi admin: ${getErrorMessage(error)}`,
+        );
         router.replace("/admin/login");
         return;
       }
-    } catch (error) {
-      showNotice(
-        "error",
-        `Gagal memeriksa sesi admin: ${getErrorMessage(error)}`,
-      );
-      router.replace("/admin/login");
-      return;
-    }
 
-    try {
-      const adminData = await fetchAdminData();
+      try {
+        const adminData = await fetchAdminData();
 
-      if (adminData.about) {
-        setHeadline(adminData.about.headline || "");
-        setDescription(adminData.about.description || "");
-        setBannerUrl(adminData.about.banner_url || "");
+        if (isCancelled()) return;
+
+        if (adminData.about) {
+          setHeadline(adminData.about.headline || "");
+          setDescription(adminData.about.description || "");
+          setBannerUrl(adminData.about.banner_url || "");
+        }
+
+        setSocials(adminData.socials);
+        setPortfolios(adminData.portfolios);
+        setServices(adminData.services);
+        setHighlights(adminData.highlights);
+      } catch (error) {
+        if (isCancelled()) return;
+        const msg = getErrorMessage(error);
+        const friendlyMessage = isJwtFutureError(error)
+          ? "Waktu token sesi Supabase belum sinkron dengan server (JWT issued at future). Pastikan jam sistem Windows Anda sinkron secara otomatis lalu muat ulang halaman."
+          : `Gagal memuat data admin: ${msg}`;
+        showNotice("error", friendlyMessage);
+      } finally {
+        if (!isCancelled()) {
+          setLoading(false);
+        }
       }
-
-      setSocials(adminData.socials);
-      setPortfolios(adminData.portfolios);
-      setServices(adminData.services);
-      setHighlights(adminData.highlights);
-    } catch (error) {
-      const msg = getErrorMessage(error);
-      const friendlyMessage = msg.toLowerCase().includes("issued at future")
-        ? "Waktu token sesi Supabase belum sinkron dengan server (JWT issued at future). Pastikan jam sistem Windows Anda sinkron secara otomatis lalu muat ulang halaman."
-        : `Gagal memuat data admin: ${msg}`;
-      showNotice("error", friendlyMessage);
-    } finally {
-      setLoading(false);
-    }
-  }, [router, showNotice]);
+    },
+    [router, showNotice],
+  );
 
   useEffect(() => {
+    let cancelled = false;
     const initializeTimer = window.setTimeout(() => {
-      void initializeAdmin();
+      void initializeAdmin(() => cancelled);
     }, 0);
 
-    return () => window.clearTimeout(initializeTimer);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(initializeTimer);
+    };
   }, [initializeAdmin]);
 
   const menuItems = useMemo<MenuItem[]>(
@@ -279,6 +295,71 @@ export default function AdminDashboard() {
     setEditingHighlightId(null);
   };
 
+  const parseSortOrder = (raw: string, label: string): number | null => {
+    const trimmed = raw.trim();
+    if (!/^-?\d+$/.test(trimmed)) {
+      showNotice("error", `Urutan tampil ${label} harus berupa angka.`);
+      return null;
+    }
+    const parsed = Number(trimmed);
+    if (!Number.isSafeInteger(parsed)) {
+      showNotice("error", `Urutan tampil ${label} harus berupa angka.`);
+      return null;
+    }
+    return parsed;
+  };
+
+  const saveAdminEntity = async <T extends ItemWithId>({
+    editingId,
+    update,
+    create,
+    setItems,
+    sortItems,
+    resetForm,
+    updatedMessage,
+    createdMessage,
+    errorPrefix,
+  }: {
+    editingId: number | null;
+    update: (id: number) => Promise<T>;
+    create: () => Promise<T>;
+    setItems: Dispatch<SetStateAction<T[]>>;
+    sortItems?: (items: T[]) => T[];
+    resetForm: () => void;
+    updatedMessage: string;
+    createdMessage: string;
+    errorPrefix: string;
+  }) => {
+    setSaving(true);
+
+    try {
+      if (editingId !== null) {
+        const updated = await update(editingId);
+        setItems((current) => {
+          const next = current.map((item) =>
+            item.id === updated.id ? updated : item,
+          );
+          return sortItems ? sortItems(next) : next;
+        });
+        resetForm();
+        showNotice("success", updatedMessage);
+        return;
+      }
+
+      const created = await create();
+      setItems((current) => {
+        const next = [...current, created];
+        return sortItems ? sortItems(next) : next;
+      });
+      resetForm();
+      showNotice("success", createdMessage);
+    } catch (error) {
+      showNotice("error", `${errorPrefix}: ${getErrorMessage(error)}`);
+    } finally {
+      setSaving(false);
+    }
+  };
+
   const handleSignOut = async () => {
     if (saving) return;
 
@@ -288,11 +369,14 @@ export default function AdminDashboard() {
 
     if (!confirmed) return;
 
+    setSaving(true);
+
     try {
       await signOutGlobally();
       router.replace("/admin/login");
     } catch (error) {
       showNotice("error", `Gagal logout: ${getErrorMessage(error)}`);
+      setSaving(false);
     }
   };
 
@@ -341,35 +425,16 @@ export default function AdminDashboard() {
       url: normalizedUrl,
     };
 
-    setSaving(true);
-
-    try {
-      if (editingSocialId !== null) {
-        const updatedSocial = await updateSocial(editingSocialId, payload);
-
-        setSocials((current) =>
-          current.map((social) =>
-            social.id === updatedSocial.id ? updatedSocial : social,
-          ),
-        );
-        resetSocialForm();
-        showNotice("success", "Link sosial berhasil diperbarui.");
-        return;
-      }
-
-      const newSocial = await createSocial(payload);
-
-      setSocials((current) => [...current, newSocial]);
-      resetSocialForm();
-      showNotice("success", "Link sosial berhasil ditambahkan.");
-    } catch (error) {
-      showNotice(
-        "error",
-        `Gagal menyimpan link sosial: ${getErrorMessage(error)}`,
-      );
-    } finally {
-      setSaving(false);
-    }
+    await saveAdminEntity({
+      editingId: editingSocialId,
+      update: (id) => updateSocial(id, payload),
+      create: () => createSocial(payload),
+      setItems: setSocials,
+      resetForm: resetSocialForm,
+      updatedMessage: "Link sosial berhasil diperbarui.",
+      createdMessage: "Link sosial berhasil ditambahkan.",
+      errorPrefix: "Gagal menyimpan link sosial",
+    });
   };
 
   const handleEditSocial = (social: SocialLink) => {
@@ -387,12 +452,9 @@ export default function AdminDashboard() {
       return;
     }
 
-    const parsedSortOrder = Number.parseInt(pSortOrder, 10);
+    const parsedSortOrder = parseSortOrder(pSortOrder, "galeri");
 
-    if (!pSortOrder.trim() || Number.isNaN(parsedSortOrder)) {
-      showNotice("error", "Urutan tampil galeri harus berupa angka.");
-      return;
-    }
+    if (parsedSortOrder === null) return;
 
     const payload = {
       title: pTitle.trim(),
@@ -497,12 +559,9 @@ export default function AdminDashboard() {
       return;
     }
 
-    const parsedSortOrder = Number.parseInt(sSortOrder, 10);
+    const parsedSortOrder = parseSortOrder(sSortOrder, "produk");
 
-    if (!sSortOrder.trim() || Number.isNaN(parsedSortOrder)) {
-      showNotice("error", "Urutan tampil produk harus berupa angka.");
-      return;
-    }
+    if (parsedSortOrder === null) return;
 
     const normalizedUrl = normalizeExternalUrl(sTargetUrl);
 
@@ -519,34 +578,17 @@ export default function AdminDashboard() {
       sort_order: parsedSortOrder,
     };
 
-    setSaving(true);
-
-    try {
-      if (editingServiceId !== null) {
-        const updatedService = await updateService(editingServiceId, payload);
-
-        setServices((current) =>
-          sortServicesByOrder(
-            current.map((service) =>
-              service.id === updatedService.id ? updatedService : service,
-            ),
-          ),
-        );
-        resetServiceForm();
-        showNotice("success", "Produk berhasil diperbarui.");
-        return;
-      }
-
-      const newService = await createService(payload);
-
-      setServices((current) => sortServicesByOrder([...current, newService]));
-      resetServiceForm();
-      showNotice("success", "Produk berhasil ditambahkan.");
-    } catch (error) {
-      showNotice("error", `Gagal menyimpan produk: ${getErrorMessage(error)}`);
-    } finally {
-      setSaving(false);
-    }
+    await saveAdminEntity({
+      editingId: editingServiceId,
+      update: (id) => updateService(id, payload),
+      create: () => createService(payload),
+      setItems: setServices,
+      sortItems: sortServicesByOrder,
+      resetForm: resetServiceForm,
+      updatedMessage: "Produk berhasil diperbarui.",
+      createdMessage: "Produk berhasil ditambahkan.",
+      errorPrefix: "Gagal menyimpan produk",
+    });
   };
 
   const handleEditService = (service: ServiceItem) => {
@@ -567,12 +609,9 @@ export default function AdminDashboard() {
       return;
     }
 
-    const parsedSortOrder = Number.parseInt(hSortOrder, 10);
+    const parsedSortOrder = parseSortOrder(hSortOrder, "track record");
 
-    if (!hSortOrder.trim() || Number.isNaN(parsedSortOrder)) {
-      showNotice("error", "Urutan tampil track record harus berupa angka.");
-      return;
-    }
+    if (parsedSortOrder === null) return;
 
     const isSkill = hCategory === "skill";
     const payload = {
@@ -584,44 +623,17 @@ export default function AdminDashboard() {
       sort_order: parsedSortOrder,
     };
 
-    setSaving(true);
-
-    try {
-      if (editingHighlightId !== null) {
-        const updatedHighlight = await updateProfileHighlight(
-          editingHighlightId,
-          payload,
-        );
-
-        setHighlights((current) =>
-          sortHighlightsByOrder(
-            current.map((highlight) =>
-              highlight.id === updatedHighlight.id
-                ? updatedHighlight
-                : highlight,
-            ),
-          ),
-        );
-        resetHighlightForm();
-        showNotice("success", "Track record berhasil diperbarui.");
-        return;
-      }
-
-      const newHighlight = await createProfileHighlight(payload);
-
-      setHighlights((current) =>
-        sortHighlightsByOrder([...current, newHighlight]),
-      );
-      resetHighlightForm();
-      showNotice("success", "Track record berhasil ditambahkan.");
-    } catch (error) {
-      showNotice(
-        "error",
-        `Gagal menyimpan track record: ${getErrorMessage(error)}`,
-      );
-    } finally {
-      setSaving(false);
-    }
+    await saveAdminEntity({
+      editingId: editingHighlightId,
+      update: (id) => updateProfileHighlight(id, payload),
+      create: () => createProfileHighlight(payload),
+      setItems: setHighlights,
+      sortItems: sortHighlightsByOrder,
+      resetForm: resetHighlightForm,
+      updatedMessage: "Track record berhasil diperbarui.",
+      createdMessage: "Track record berhasil ditambahkan.",
+      errorPrefix: "Gagal menyimpan track record",
+    });
   };
 
   const handleEditHighlight = (highlight: ProfileHighlight) => {

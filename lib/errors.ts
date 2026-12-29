@@ -16,7 +16,7 @@ export const getErrorMessage = (
   fallback = "Terjadi kesalahan yang tidak diketahui.",
 ) => {
   if (hasMessage(error)) {
-    return error.message;
+    return error.message.trim() || fallback;
   }
 
   return fallback;

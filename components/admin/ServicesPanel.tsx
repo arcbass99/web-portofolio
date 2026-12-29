@@ -8,6 +8,7 @@ import { formatMediaUrl } from "../../lib/media";
 import type { ServiceItem } from "../../types/content";
 import { GoogleCtaButton } from "../ui/GoogleCtaButton";
 import { DragHandle, SortableGrid, SortableItem } from "./SortableList";
+import { ADMIN_INPUT_CLASS, ADMIN_LABEL_CLASS } from "./adminStyles";
 
 type ServicesPanelProps = {
   editingServiceId: number | null;
@@ -58,7 +59,7 @@ export function ServicesPanel({
     : "";
 
   return (
-    <div className="animate-in fade-in slide-in-from-bottom-2 duration-300">
+    <div>
       <div className="mb-3">
         <h1 className="type-heading font-heading font-semibold text-white tracking-tight leading-tight">
           Produk Digital
@@ -70,7 +71,13 @@ export function ServicesPanel({
 
       <div className="grid grid-cols-1 xl:grid-cols-[360px_1fr] gap-4 items-start">
         {/* Left: Compact Sticky Form */}
-        <div className="solid-frost border border-white/12 bg-[#141619] shadow-xl p-4 rounded-2xl space-y-3 xl:sticky xl:top-16">
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            onSaveService();
+          }}
+          className="solid-frost border border-white/12 bg-[#141619] shadow-xl p-4 rounded-2xl space-y-3 xl:sticky xl:top-16"
+        >
           <div className="flex items-center justify-between">
             <h3 className="font-semibold type-caption uppercase tracking-wider text-blue-400 font-body">
               {editingServiceId !== null ? "Edit Produk" : "Tambah Produk"}
@@ -85,10 +92,7 @@ export function ServicesPanel({
           {/* Row 1: Nama Produk + Urutan */}
           <div className="grid grid-cols-[1fr_95px] gap-2.5">
             <div>
-              <label
-                htmlFor="serviceTitle"
-                className="type-caption font-medium uppercase tracking-wider text-blue-400 mb-1 block font-body"
-              >
+              <label htmlFor="serviceTitle" className={ADMIN_LABEL_CLASS}>
                 Nama Produk / Layanan
               </label>
               <input
@@ -97,15 +101,12 @@ export function ServicesPanel({
                 disabled={saving}
                 onChange={(event) => setSTitle(event.target.value)}
                 placeholder="Nama Produk"
-                className="w-full bg-[#0b0d0e] border border-white/15 text-white px-3 py-2 rounded-xl type-body outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-400/20 disabled:cursor-not-allowed disabled:opacity-60 transition-all"
+                className={ADMIN_INPUT_CLASS}
               />
             </div>
 
             <div>
-              <label
-                htmlFor="serviceSortOrder"
-                className="type-caption font-medium uppercase tracking-wider text-blue-400 mb-1 block font-body"
-              >
+              <label htmlFor="serviceSortOrder" className={ADMIN_LABEL_CLASS}>
                 Urutan
               </label>
               <input
@@ -116,17 +117,14 @@ export function ServicesPanel({
                 disabled={saving}
                 onChange={(event) => setSSortOrder(event.target.value)}
                 placeholder="1"
-                className="w-full bg-[#0b0d0e] border border-white/15 text-white px-3 py-2 rounded-xl type-body outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-400/20 disabled:cursor-not-allowed disabled:opacity-60 transition-all"
+                className={ADMIN_INPUT_CLASS}
               />
             </div>
           </div>
 
           {/* Row 2: Link WhatsApp / Order */}
           <div>
-            <label
-              htmlFor="serviceTargetUrl"
-              className="type-caption font-medium uppercase tracking-wider text-blue-400 mb-1 block font-body"
-            >
+            <label htmlFor="serviceTargetUrl" className={ADMIN_LABEL_CLASS}>
               Link WhatsApp / Order
             </label>
             <input
@@ -135,16 +133,13 @@ export function ServicesPanel({
               disabled={saving}
               onChange={(event) => setSTargetUrl(event.target.value)}
               placeholder="https://..."
-              className="w-full bg-[#0b0d0e] border border-white/15 text-white px-3 py-2 rounded-xl type-body outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-400/20 disabled:cursor-not-allowed disabled:opacity-60 transition-all"
+              className={ADMIN_INPUT_CLASS}
             />
           </div>
 
           {/* Row 3: ID Drive Ikon + Inline Thumbnail Preview */}
           <div>
-            <label
-              htmlFor="serviceIcon"
-              className="type-caption font-medium uppercase tracking-wider text-blue-400 mb-1 block font-body"
-            >
+            <label htmlFor="serviceIcon" className={ADMIN_LABEL_CLASS}>
               ID Drive Ikon
             </label>
             <div className="flex items-center gap-2.5">
@@ -154,7 +149,7 @@ export function ServicesPanel({
                 disabled={saving}
                 onChange={(event) => setSDriveId(event.target.value)}
                 placeholder="ID Drive Ikon (Opsional)"
-                className="flex-1 bg-[#0b0d0e] border border-white/15 text-white px-3 py-2 rounded-xl type-body outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-400/20 disabled:cursor-not-allowed disabled:opacity-60 transition-all"
+                className={`${ADMIN_INPUT_CLASS} flex-1`}
               />
               {serviceIconInput && (
                 <div
@@ -173,10 +168,7 @@ export function ServicesPanel({
 
           {/* Row 4: Deskripsi Singkat */}
           <div>
-            <label
-              htmlFor="serviceDescription"
-              className="type-caption font-medium uppercase tracking-wider text-blue-400 mb-1 block font-body"
-            >
+            <label htmlFor="serviceDescription" className={ADMIN_LABEL_CLASS}>
               Deskripsi Singkat
             </label>
             <textarea
@@ -186,13 +178,13 @@ export function ServicesPanel({
               rows={2}
               onChange={(event) => setSDescription(event.target.value)}
               placeholder="Deskripsi singkat produk..."
-              className="w-full bg-[#0b0d0e] border border-white/15 text-white px-3 py-2 rounded-xl type-body outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-400/20 resize-none transition-all leading-relaxed"
+              className={`${ADMIN_INPUT_CLASS} resize-none leading-relaxed`}
             />
           </div>
 
           <div className="pt-1 flex items-center gap-2">
             <GoogleCtaButton
-              onClick={onSaveService}
+              type="submit"
               disabled={saving}
               variant="light"
               focusRing={focusRing}
@@ -218,7 +210,7 @@ export function ServicesPanel({
               </button>
             )}
           </div>
-        </div>
+        </form>
 
         {/* Right: Compact 2-Column Service Cards */}
         <div className="space-y-2.5">
@@ -250,7 +242,7 @@ export function ServicesPanel({
                 <SortableItem
                   key={service.id}
                   id={service.id}
-                  disabled={saving}
+                  disabled={saving || services.length < 2}
                   className="solid-frost border border-white/10 bg-[#141619] p-3 rounded-xl flex items-center justify-between gap-2 shadow-md hover:border-white/20 transition-colors"
                 >
                   {({ dragHandleProps }) => (

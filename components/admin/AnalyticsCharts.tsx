@@ -57,6 +57,31 @@ const DOUGHNUT_BORDERS = [
   "rgb(34, 211, 238)",
 ];
 
+const LEGEND_LABELS_CONFIG = {
+  color: "rgba(255, 255, 255, 0.75)",
+  boxWidth: 10,
+  boxHeight: 10,
+  usePointStyle: true,
+  pointStyle: "circle" as const,
+  font: { size: 11 },
+};
+
+const createTooltipConfig = (fullTitles: string[]) => ({
+  backgroundColor: "#0b0d0e",
+  borderColor: "rgba(255, 255, 255, 0.16)",
+  borderWidth: 1,
+  titleColor: "#ffffff",
+  bodyColor: "rgba(255, 255, 255, 0.8)",
+  padding: 10,
+  cornerRadius: 10,
+  callbacks: {
+    title: (items: Array<{ dataIndex?: number }>) => {
+      const index = items[0]?.dataIndex ?? 0;
+      return fullTitles[index] ?? "";
+    },
+  },
+});
+
 export function AnalyticsCharts({
   analytics,
   loading,
@@ -134,30 +159,9 @@ export function AnalyticsCharts({
         legend: {
           position: "top",
           align: "end",
-          labels: {
-            color: "rgba(255, 255, 255, 0.75)",
-            boxWidth: 10,
-            boxHeight: 10,
-            usePointStyle: true,
-            pointStyle: "circle",
-            font: { size: 11 },
-          },
+          labels: LEGEND_LABELS_CONFIG,
         },
-        tooltip: {
-          backgroundColor: "#0b0d0e",
-          borderColor: "rgba(255, 255, 255, 0.16)",
-          borderWidth: 1,
-          titleColor: "#ffffff",
-          bodyColor: "rgba(255, 255, 255, 0.8)",
-          padding: 10,
-          cornerRadius: 10,
-          callbacks: {
-            title: (items) => {
-              const index = items[0]?.dataIndex ?? 0;
-              return galleryChart.fullTitles[index] ?? "";
-            },
-          },
-        },
+        tooltip: createTooltipConfig(galleryChart.fullTitles),
       },
     }),
     [galleryChart.fullTitles],
@@ -193,30 +197,11 @@ export function AnalyticsCharts({
         legend: {
           position: "bottom",
           labels: {
-            color: "rgba(255, 255, 255, 0.75)",
-            boxWidth: 10,
-            boxHeight: 10,
+            ...LEGEND_LABELS_CONFIG,
             padding: 12,
-            usePointStyle: true,
-            pointStyle: "circle",
-            font: { size: 11 },
           },
         },
-        tooltip: {
-          backgroundColor: "#0b0d0e",
-          borderColor: "rgba(255, 255, 255, 0.16)",
-          borderWidth: 1,
-          titleColor: "#ffffff",
-          bodyColor: "rgba(255, 255, 255, 0.8)",
-          padding: 10,
-          cornerRadius: 10,
-          callbacks: {
-            title: (items) => {
-              const index = items[0]?.dataIndex ?? 0;
-              return servicesChart.fullTitles[index] ?? "";
-            },
-          },
-        },
+        tooltip: createTooltipConfig(servicesChart.fullTitles),
       },
     }),
     [servicesChart.fullTitles],

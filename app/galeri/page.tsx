@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { supabase } from "../../lib/supabase";
 import { getErrorMessage } from "../../lib/errors";
+import { pickClapsForItems } from "../../lib/gallery";
 import { getPublicClaps } from "../../lib/redis";
-import type { AboutMe, PortfolioItem, SocialLink } from "../../types/content";
+import type { AboutMe, PortfolioItem } from "../../types/content";
 import { GalleryArchiveClient } from "../../components/public/GalleryArchiveClient";
 
 export const revalidate = 30;
@@ -16,7 +17,6 @@ export const metadata: Metadata = {
 type GaleriPageData = {
   items: PortfolioItem[];
   bannerUrl: string;
-  socials: SocialLink[];
   highlightsCount: number;
   servicesCount: number;
   initialClaps: Record<string, number>;
@@ -25,10 +25,9 @@ type GaleriPageData = {
 
 async function getGaleriPageData(): Promise<GaleriPageData> {
   try {
-    const [aboutRes, socialRes, portRes, servCountRes, hlCountRes, claps] =
+    const [aboutRes, portRes, servCountRes, hlCountRes, claps] =
       await Promise.all([
         supabase.from("about_me").select("banner_url").maybeSingle(),
-        supabase.from("social_links").select("*"),
         supabase
           .from("portfolio")
           .select("*")
@@ -42,27 +41,25 @@ async function getGaleriPageData(): Promise<GaleriPageData> {
       ]);
 
     if (aboutRes.error) throw aboutRes.error;
-    if (socialRes.error) throw socialRes.error;
     if (portRes.error) throw portRes.error;
     if (servCountRes.error) throw servCountRes.error;
     if (hlCountRes.error) throw hlCountRes.error;
 
     const about = aboutRes.data as Pick<AboutMe, "banner_url"> | null;
+    const items = (portRes.data || []) as PortfolioItem[];
 
     return {
-      items: (portRes.data || []) as PortfolioItem[],
+      items,
       bannerUrl: about?.banner_url || "",
-      socials: (socialRes.data || []) as SocialLink[],
       highlightsCount: hlCountRes.count ?? 0,
       servicesCount: servCountRes.count ?? 0,
-      initialClaps: claps,
+      initialClaps: pickClapsForItems(items, claps),
       publicError: null,
     };
   } catch (error) {
     return {
       items: [],
       bannerUrl: "",
-      socials: [],
       highlightsCount: 0,
       servicesCount: 0,
       initialClaps: {},

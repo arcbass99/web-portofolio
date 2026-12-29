@@ -1,5 +1,4 @@
 import type {
-  AboutMe,
   AdminAnalyticsData,
   EditableTable,
   PortfolioItem,
@@ -9,19 +8,14 @@ import type {
   ServiceItem,
   SocialLink,
 } from "../types/content";
+import { fetchAllSiteContent, type SiteContentData } from "./content-queries";
 import { getErrorMessage } from "./errors";
 import type { SortOrderPatch } from "./reorder";
 import { supabase } from "./supabase";
 
 export type SortableTable = "portfolio" | "services" | "profile_highlights";
 
-export type AdminData = {
-  about: AboutMe | null;
-  socials: SocialLink[];
-  portfolios: PortfolioItem[];
-  services: ServiceItem[];
-  highlights: ProfileHighlight[];
-};
+export type AdminData = SiteContentData;
 
 type AboutPayload = {
   headline: string;
@@ -88,7 +82,7 @@ export const signOutGlobally = async () => {
   if (error) throw error;
 };
 
-const isJwtFutureError = (error: unknown): boolean =>
+export const isJwtFutureError = (error: unknown): boolean =>
   getErrorMessage(error, "").toLowerCase().includes("issued at future");
 
 const waitMs = (ms: number) =>
@@ -96,49 +90,12 @@ const waitMs = (ms: number) =>
     setTimeout(resolve, ms);
   });
 
-const queryAdminTables = async (): Promise<AdminData> => {
-  const [aboutRes, socialRes, portRes, servRes, highlightRes] =
-    await Promise.all([
-      supabase.from("about_me").select("*").maybeSingle(),
-      supabase.from("social_links").select("*"),
-      supabase
-        .from("portfolio")
-        .select("*")
-        .order("sort_order", { ascending: true })
-        .order("created_at", { ascending: false }),
-      supabase
-        .from("services")
-        .select("*")
-        .order("sort_order", { ascending: true })
-        .order("id", { ascending: true }),
-      supabase
-        .from("profile_highlights")
-        .select("*")
-        .order("sort_order", { ascending: true })
-        .order("id", { ascending: true }),
-    ]);
-
-  if (aboutRes.error) throw aboutRes.error;
-  if (socialRes.error) throw socialRes.error;
-  if (portRes.error) throw portRes.error;
-  if (servRes.error) throw servRes.error;
-  if (highlightRes.error) throw highlightRes.error;
-
-  return {
-    about: aboutRes.data as AboutMe | null,
-    socials: (socialRes.data || []) as SocialLink[],
-    portfolios: (portRes.data || []) as PortfolioItem[],
-    services: (servRes.data || []) as ServiceItem[],
-    highlights: (highlightRes.data || []) as ProfileHighlight[],
-  };
-};
-
 export const fetchAdminData = async (): Promise<AdminData> => {
   const retryDelaysMs = [1800, 2600];
 
   for (let attempt = 0; ; attempt += 1) {
     try {
-      return await queryAdminTables();
+      return await fetchAllSiteContent();
     } catch (error) {
       if (isJwtFutureError(error) && attempt < retryDelaysMs.length) {
         await waitMs(retryDelaysMs[attempt]);

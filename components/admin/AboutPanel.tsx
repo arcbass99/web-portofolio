@@ -6,6 +6,7 @@ import type { Dispatch, SetStateAction } from "react";
 import { ImageIcon } from "lucide-react";
 import { formatMediaUrl } from "../../lib/media";
 import { GoogleCtaButton } from "../ui/GoogleCtaButton";
+import { ADMIN_INPUT_CLASS, ADMIN_LABEL_SPACED_CLASS } from "./adminStyles";
 
 type AboutPanelProps = {
   bannerUrl: string;
@@ -31,7 +32,7 @@ export function AboutPanel({
   onSave,
 }: AboutPanelProps) {
   return (
-    <div className="animate-in fade-in slide-in-from-bottom-2 duration-300">
+    <div>
       <div className="mb-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
         <div>
           <h1 className="type-heading font-heading font-semibold text-white tracking-tight leading-tight">
@@ -43,7 +44,13 @@ export function AboutPanel({
         </div>
       </div>
 
-      <div className="solid-frost border border-white/12 bg-[#141619] shadow-xl rounded-2xl p-4 sm:p-5">
+      <form
+        onSubmit={(event) => {
+          event.preventDefault();
+          onSave();
+        }}
+        className="solid-frost border border-white/12 bg-[#141619] shadow-xl rounded-2xl p-4 sm:p-5"
+      >
         <div className="grid grid-cols-1 lg:grid-cols-[220px_1fr] gap-5 items-start">
           {/* Left Column: Compact Banner Preview & Input */}
           <div className="flex flex-col gap-3">
@@ -68,10 +75,7 @@ export function AboutPanel({
             </div>
 
             <div>
-              <label
-                htmlFor="bannerUrl"
-                className="type-caption font-medium uppercase tracking-wider text-blue-400 mb-1.5 block font-body"
-              >
+              <label htmlFor="bannerUrl" className={ADMIN_LABEL_SPACED_CLASS}>
                 ID Google Drive Banner
               </label>
               <input
@@ -79,7 +83,7 @@ export function AboutPanel({
                 value={bannerUrl}
                 onChange={(event) => setBannerUrl(event.target.value)}
                 disabled={saving}
-                className="w-full bg-[#0b0d0e] border border-white/15 text-white px-3 py-2 rounded-xl outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-400/20 transition-all type-body disabled:cursor-not-allowed disabled:opacity-60"
+                className={ADMIN_INPUT_CLASS}
                 placeholder="Paste ID Drive..."
               />
               <p className="mt-1 type-body-sm font-body leading-relaxed text-white/50">
@@ -92,10 +96,7 @@ export function AboutPanel({
           <div className="flex flex-col justify-between gap-4 h-full">
             <div className="space-y-3.5">
               <div>
-                <label
-                  htmlFor="headline"
-                  className="type-caption font-medium uppercase tracking-wider text-blue-400 mb-1.5 block font-body"
-                >
+                <label htmlFor="headline" className={ADMIN_LABEL_SPACED_CLASS}>
                   Headline Utama
                 </label>
                 <input
@@ -104,15 +105,12 @@ export function AboutPanel({
                   onChange={(event) => setHeadline(event.target.value)}
                   disabled={saving}
                   placeholder="Hai, saya Nafis"
-                  className="w-full bg-[#0b0d0e] border border-white/15 text-white px-3 py-2 rounded-xl outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-400/20 transition-all type-body disabled:cursor-not-allowed disabled:opacity-60"
+                  className={ADMIN_INPUT_CLASS}
                 />
               </div>
 
               <div>
-                <label
-                  htmlFor="description"
-                  className="type-caption font-medium uppercase tracking-wider text-blue-400 mb-1.5 block font-body"
-                >
+                <label htmlFor="description" className={ADMIN_LABEL_SPACED_CLASS}>
                   Deskripsi Bio
                 </label>
                 <textarea
@@ -122,14 +120,14 @@ export function AboutPanel({
                   disabled={saving}
                   rows={5}
                   placeholder="Tulis deskripsi singkat profil..."
-                  className="w-full bg-[#0b0d0e] border border-white/15 text-white px-3 py-2 rounded-xl outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-400/20 transition-all type-body leading-relaxed disabled:cursor-not-allowed disabled:opacity-60"
+                  className={`${ADMIN_INPUT_CLASS} leading-relaxed`}
                 />
               </div>
             </div>
 
             <div className="flex items-center justify-end pt-1">
               <GoogleCtaButton
-                onClick={onSave}
+                type="submit"
                 disabled={saving}
                 variant="light"
                 focusRing={focusRing}
@@ -139,7 +137,7 @@ export function AboutPanel({
             </div>
           </div>
         </div>
-      </div>
+      </form>
     </div>
   );
 }

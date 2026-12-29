@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import {
   DndContext,
   KeyboardSensor,
-  PointerSensor,
+  MouseSensor,
   TouchSensor,
   closestCenter,
   useSensor,
@@ -46,7 +46,7 @@ export function SortableGrid({
   children,
 }: SortableGridProps) {
   const sensors = useSensors(
-    useSensor(PointerSensor, {
+    useSensor(MouseSensor, {
       activationConstraint: { distance: 6 },
     }),
     useSensor(TouchSensor, {
@@ -166,6 +166,7 @@ export function DragHandle({
       {...attributes}
       {...listeners}
       disabled={disabled}
+      aria-disabled={disabled || undefined}
       aria-label={label}
       title="Tarik untuk mengubah urutan"
       className={`touch-none cursor-grab active:cursor-grabbing rounded-lg text-white/35 hover:text-white/80 hover:bg-white/5 disabled:cursor-not-allowed disabled:opacity-30 transition-colors shrink-0 ${paddingClass} ${focusRing}`}

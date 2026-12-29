@@ -21,7 +21,6 @@ export type Reaction = {
 
 export type SifanContext = {
   page: "home" | "galeri";
-  aboutHeadline?: string;
   highlightsCount?: number;
   featuredTitles?: string[];
   totalGalleryCount?: number;

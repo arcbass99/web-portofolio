@@ -38,9 +38,11 @@ export function BlurText({ text, className = "" }: BlurTextProps) {
       className={className}
       style={{ display: "inline-flex", flexWrap: "wrap", rowGap: "0.1em" }}
     >
+      <span className="sr-only">{text}</span>
       {words.map((word, i) => (
         <motion.span
           key={`${word}-${i}`}
+          aria-hidden="true"
           initial={{ filter: "blur(10px)", opacity: 0, y: 50 }}
           animate={
             isInView

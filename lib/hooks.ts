@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { PortfolioItem } from "../types/content";
 import { notifySifan, trackOncePerSession } from "./metrics-client";
 
@@ -14,6 +14,11 @@ export function useBodyScrollLock(
   options: BodyScrollLockOptions = {},
 ): void {
   const { onEscape, compensateNavbar = false } = options;
+  const onEscapeRef = useRef(onEscape);
+
+  useEffect(() => {
+    onEscapeRef.current = onEscape;
+  }, [onEscape]);
 
   useEffect(() => {
     if (!locked) return undefined;
@@ -37,13 +42,11 @@ export function useBodyScrollLock(
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
-        onEscape?.();
+        onEscapeRef.current?.();
       }
     };
 
-    if (onEscape) {
-      window.addEventListener("keydown", handleKeyDown);
-    }
+    window.addEventListener("keydown", handleKeyDown);
 
     return () => {
       document.body.style.overflow = prevOverflow;
@@ -51,11 +54,9 @@ export function useBodyScrollLock(
       if (navbar) {
         navbar.style.paddingRight = prevNavPaddingRight;
       }
-      if (onEscape) {
-        window.removeEventListener("keydown", handleKeyDown);
-      }
+      window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [locked, onEscape, compensateNavbar]);
+  }, [locked, compensateNavbar]);
 }
 
 const PROTECTED_MEDIA_TAGS = new Set(["IMG", "VIDEO", "CANVAS", "IFRAME"]);

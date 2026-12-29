@@ -3,11 +3,16 @@
 /* eslint-disable @next/next/no-img-element */
 
 import type { Dispatch, SetStateAction } from "react";
-import { Film, Home, Pencil, Star, Trash2 } from "lucide-react";
-import { formatMediaUrl, formatVideoEmbedUrl } from "../../lib/media";
+import { Film, Home, ImageIcon, Pencil, Star, Trash2 } from "lucide-react";
+import {
+  formatMediaUrl,
+  formatVideoEmbedUrl,
+  isGoogleDriveMediaUrl,
+} from "../../lib/media";
 import type { PortfolioItem, PortfolioMediaType } from "../../types/content";
 import { GoogleCtaButton } from "../ui/GoogleCtaButton";
 import { DragHandle, SortableGrid, SortableItem } from "./SortableList";
+import { ADMIN_INPUT_CLASS, ADMIN_LABEL_CLASS } from "./adminStyles";
 
 type PortfolioPanelProps = {
   editingPortfolioId: number | null;
@@ -71,7 +76,7 @@ export function PortfolioPanel({
   const featuredCount = portfolios.filter((item) => item.is_featured).length;
 
   return (
-    <div className="animate-in fade-in slide-in-from-bottom-2 duration-300">
+    <div>
       <div className="mb-3 flex flex-col sm:flex-row sm:items-end justify-between gap-2">
         <div>
           <h1 className="type-heading font-heading font-semibold text-white tracking-tight leading-tight">
@@ -96,7 +101,13 @@ export function PortfolioPanel({
 
       <div className="grid grid-cols-1 xl:grid-cols-[360px_1fr] gap-4 items-start">
         {/* Left: Compact Sticky Form */}
-        <div className="solid-frost border border-white/12 bg-[#141619] shadow-xl p-4 rounded-2xl xl:sticky xl:top-16 space-y-3">
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            onSavePortfolio();
+          }}
+          className="solid-frost border border-white/12 bg-[#141619] shadow-xl p-4 rounded-2xl xl:sticky xl:top-16 space-y-3"
+        >
           <div className="flex items-center justify-between">
             <h3 className="font-semibold type-caption uppercase tracking-wider text-blue-400 font-body">
               {editingPortfolioId !== null ? "Edit Item Galeri" : "Tambah Item Galeri"}
@@ -111,10 +122,7 @@ export function PortfolioPanel({
           {/* Row 1: Tipe Media + Urutan Tampil */}
           <div className="grid grid-cols-[1fr_105px] gap-2.5">
             <div>
-              <label
-                htmlFor="portfolioMediaType"
-                className="type-caption font-medium uppercase tracking-wider text-blue-400 mb-1 block font-body"
-              >
+              <label htmlFor="portfolioMediaType" className={ADMIN_LABEL_CLASS}>
                 Tipe Media
               </label>
               <select
@@ -126,7 +134,7 @@ export function PortfolioPanel({
                 }
                 aria-label="Pilih tipe media galeri"
                 title="Pilih tipe media galeri"
-                className="w-full bg-[#0b0d0e] border border-white/15 text-white px-3 py-2 rounded-xl type-body outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-400/20 disabled:cursor-not-allowed disabled:opacity-60 transition-all"
+                className={ADMIN_INPUT_CLASS}
               >
                 <option value="image">Gambar</option>
                 <option value="video">Video</option>
@@ -134,10 +142,7 @@ export function PortfolioPanel({
             </div>
 
             <div>
-              <label
-                htmlFor="portfolioSortOrder"
-                className="type-caption font-medium uppercase tracking-wider text-blue-400 mb-1 block font-body"
-              >
+              <label htmlFor="portfolioSortOrder" className={ADMIN_LABEL_CLASS}>
                 Urutan
               </label>
               <input
@@ -148,7 +153,7 @@ export function PortfolioPanel({
                 disabled={saving}
                 onChange={(event) => setPSortOrder(event.target.value)}
                 placeholder="1"
-                className="w-full bg-[#0b0d0e] border border-white/15 text-white px-3 py-2 rounded-xl type-body outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-400/20 transition-all"
+                className={ADMIN_INPUT_CLASS}
               />
             </div>
           </div>
@@ -156,10 +161,7 @@ export function PortfolioPanel({
           {/* Row 2: Judul + Tags */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <div>
-              <label
-                htmlFor="portfolioTitle"
-                className="type-caption font-medium uppercase tracking-wider text-blue-400 mb-1 block font-body"
-              >
+              <label htmlFor="portfolioTitle" className={ADMIN_LABEL_CLASS}>
                 Judul
               </label>
               <input
@@ -168,15 +170,12 @@ export function PortfolioPanel({
                 disabled={saving}
                 onChange={(event) => setPTitle(event.target.value)}
                 placeholder="Judul karya / kegiatan"
-                className="w-full bg-[#0b0d0e] border border-white/15 text-white px-3 py-2 rounded-xl type-body outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-400/20 transition-all"
+                className={ADMIN_INPUT_CLASS}
               />
             </div>
 
             <div>
-              <label
-                htmlFor="portfolioTags"
-                className="type-caption font-medium uppercase tracking-wider text-blue-400 mb-1 block font-body"
-              >
+              <label htmlFor="portfolioTags" className={ADMIN_LABEL_CLASS}>
                 Tags (Pisahkan Koma)
               </label>
               <input
@@ -185,17 +184,14 @@ export function PortfolioPanel({
                 disabled={saving}
                 onChange={(event) => setPTags(event.target.value)}
                 placeholder="Web, Dokumentasi"
-                className="w-full bg-[#0b0d0e] border border-white/15 text-white px-3 py-2 rounded-xl type-body outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-400/20 transition-all"
+                className={ADMIN_INPUT_CLASS}
               />
             </div>
           </div>
 
           {/* Row 3: ID Drive / Link Media + Compact Inline Preview */}
           <div>
-            <label
-              htmlFor="portfolioMedia"
-              className="type-caption font-medium uppercase tracking-wider text-blue-400 mb-1 block font-body"
-            >
+            <label htmlFor="portfolioMedia" className={ADMIN_LABEL_CLASS}>
               ID Drive / Link Media
             </label>
             <input
@@ -204,20 +200,26 @@ export function PortfolioPanel({
               disabled={saving}
               onChange={(event) => setPDriveId(event.target.value)}
               placeholder="ID Drive / Link Gambar"
-              className="w-full bg-[#0b0d0e] border border-white/15 text-white px-3 py-2 rounded-xl type-body outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-400/20 transition-all"
+              className={ADMIN_INPUT_CLASS}
             />
 
             {mediaInput && (
               <div className="mt-2 flex items-center gap-3 rounded-xl border border-white/10 bg-[#0b0d0e] p-2">
-                <div className="aspect-video w-24 shrink-0 overflow-hidden rounded-lg bg-white/5">
+                <div className="aspect-video w-24 shrink-0 overflow-hidden rounded-lg bg-white/5 flex items-center justify-center">
                   {pMediaType === "video" ? (
-                    <iframe
-                      src={portfolioVideoPreviewUrl}
-                      title="Preview video galeri"
-                      className="h-full w-full border-0"
-                      allow="autoplay"
-                      loading="lazy"
-                    />
+                    isGoogleDriveMediaUrl(portfolioVideoPreviewUrl) ? (
+                      <iframe
+                        src={portfolioVideoPreviewUrl}
+                        title="Preview video galeri"
+                        className="h-full w-full border-0"
+                        allow="autoplay"
+                        sandbox="allow-scripts allow-same-origin allow-presentation"
+                        referrerPolicy="no-referrer"
+                        loading="lazy"
+                      />
+                    ) : (
+                      <Film size={18} className="text-white/40" />
+                    )
                   ) : (
                     <img
                       src={portfolioImagePreviewUrl}
@@ -235,10 +237,7 @@ export function PortfolioPanel({
 
           {/* Row 4: Deskripsi Singkat */}
           <div>
-            <label
-              htmlFor="portfolioDescription"
-              className="type-caption font-medium uppercase tracking-wider text-blue-400 mb-1 block font-body"
-            >
+            <label htmlFor="portfolioDescription" className={ADMIN_LABEL_CLASS}>
               Deskripsi Singkat
             </label>
             <textarea
@@ -248,7 +247,7 @@ export function PortfolioPanel({
               rows={2}
               onChange={(event) => setPDesc(event.target.value)}
               placeholder="Deskripsi singkat karya atau momen kegiatan..."
-              className="w-full bg-[#0b0d0e] border border-white/15 text-white px-3 py-2 rounded-xl type-body outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-400/20 resize-none transition-all leading-relaxed"
+              className={`${ADMIN_INPUT_CLASS} resize-none leading-relaxed`}
             />
           </div>
 
@@ -278,7 +277,7 @@ export function PortfolioPanel({
           {/* Actions */}
           <div className="pt-1 flex items-center gap-2">
             <GoogleCtaButton
-              onClick={onSavePortfolio}
+              type="submit"
               disabled={saving}
               variant="light"
               className="flex-1"
@@ -304,7 +303,7 @@ export function PortfolioPanel({
               </button>
             )}
           </div>
-        </div>
+        </form>
 
         {/* Right: Compact 2-Column Horizontal Cards Grid */}
         <div className="space-y-2.5">
@@ -335,7 +334,7 @@ export function PortfolioPanel({
                 <SortableItem
                   key={portfolio.id}
                   id={portfolio.id}
-                  disabled={saving}
+                  disabled={saving || portfolios.length < 2}
                   className={`solid-frost rounded-xl p-2.5 flex items-center justify-between gap-2 group shadow-md transition-colors border ${
                     portfolio.is_featured
                       ? "border-amber-400/35 bg-[#17191d]"
@@ -358,11 +357,16 @@ export function PortfolioPanel({
                               className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-white/40"
                               size={18}
                             />
-                          ) : (
+                          ) : portfolio.media_url?.trim() ? (
                             <img
                               src={formatMediaUrl(portfolio.media_url, 300)}
                               alt={portfolio.title || "Preview galeri"}
                               className="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-opacity duration-300"
+                            />
+                          ) : (
+                            <ImageIcon
+                              className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-white/40"
+                              size={16}
                             />
                           )}
                         </div>
@@ -408,7 +412,12 @@ export function PortfolioPanel({
                               ? "Keluarkan dari perwakilan Beranda"
                               : "Tampilkan sebagai perwakilan Beranda"
                           }
-                          aria-label={`Tandai ${portfolio.title || "item"} untuk beranda`}
+                          aria-pressed={Boolean(portfolio.is_featured)}
+                          aria-label={
+                            portfolio.is_featured
+                              ? `Keluarkan ${portfolio.title || "item"} dari beranda`
+                              : `Tandai ${portfolio.title || "item"} untuk beranda`
+                          }
                         >
                           <Star
                             size={14}

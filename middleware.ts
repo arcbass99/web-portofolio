@@ -41,12 +41,27 @@ export async function middleware(request: NextRequest) {
 
   if (limiter) {
     try {
-      const { success } = await limiter.limit(getClientIp(request));
+      const { success, reset } = await limiter.limit(getClientIp(request));
 
       if (!success) {
+        const retryAfter = String(
+          Math.max(1, Math.ceil((reset - Date.now()) / 1000)),
+        );
+        const headers = { "Retry-After": retryAfter };
+
+        if (pathname.startsWith("/api/")) {
+          return NextResponse.json(
+            {
+              ok: false,
+              error: "Terlalu banyak permintaan. Silakan coba lagi nanti.",
+            },
+            { status: 429, headers },
+          );
+        }
+
         return new NextResponse(
           "Terlalu banyak permintaan. Silakan coba lagi nanti.",
-          { status: 429 },
+          { status: 429, headers },
         );
       }
     } catch (error) {

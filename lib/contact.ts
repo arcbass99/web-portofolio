@@ -14,8 +14,9 @@ const classifyContact = (
 
   if (
     title.includes("whatsapp") ||
-    title.includes("wa") ||
-    url.includes("wa.me")
+    /\bwa\b/.test(title) ||
+    url.includes("wa.me") ||
+    url.includes("whatsapp.com")
   ) {
     return { priority: 1, label: "Hubungi via WhatsApp" };
   }
@@ -28,7 +29,11 @@ const classifyContact = (
     return { priority: 2, label: "Kirim Email" };
   }
 
-  if (title.includes("instagram") || title.includes("ig")) {
+  if (
+    title.includes("instagram") ||
+    /\big\b/.test(title) ||
+    url.includes("instagram.com")
+  ) {
     return { priority: 3, label: "Hubungi via Instagram" };
   }
 
@@ -43,7 +48,7 @@ export function resolvePrimaryContact(
   fallbackHref = "#track-record",
 ): PrimaryContactInfo {
   const ranked = socials
-    .filter((social) => Boolean(social.url))
+    .filter((social) => Boolean(social.url?.trim()))
     .map((social) => ({ social, meta: classifyContact(social) }))
     .sort((first, second) => first.meta.priority - second.meta.priority);
 
@@ -53,7 +58,7 @@ export function resolvePrimaryContact(
   }
 
   return {
-    href: best.social.url!,
+    href: best.social.url!.trim(),
     label: best.meta.label,
     isExternal: true,
   };

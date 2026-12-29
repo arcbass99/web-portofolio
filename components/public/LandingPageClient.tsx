@@ -1,12 +1,12 @@
 "use client";
 
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useRef } from "react";
 import dynamic from "next/dynamic";
 import { PUBLIC_FOCUS_RING } from "../../lib/constants";
 import { resolvePrimaryContact } from "../../lib/contact";
 import { useMediaProtection } from "../../lib/hooks";
 import { trackOncePerSession } from "../../lib/metrics-client";
-import { smoothScrollToId, smoothScrollTo } from "../../lib/smoothScroll";
+import { navigatePublicSection, smoothScrollToId } from "../../lib/smoothScroll";
 import type {
   AboutMe,
   PortfolioItem,
@@ -54,9 +54,18 @@ export function LandingPageClient({
   publicError,
 }: LandingPageClientProps) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const scrollTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     trackOncePerSession("pv_home", { type: "pageview", page: "home" });
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (scrollTimerRef.current) {
+        clearTimeout(scrollTimerRef.current);
+      }
+    };
   }, []);
 
   useMediaProtection();
@@ -80,12 +89,13 @@ export function LandingPageClient({
   const scrollToSection = (id: string) => {
     setIsMenuOpen(false);
 
-    setTimeout(() => {
-      if (id === "home") {
-        smoothScrollTo(0);
-      } else {
-        smoothScrollToId(id);
-      }
+    if (scrollTimerRef.current) {
+      clearTimeout(scrollTimerRef.current);
+    }
+
+    scrollTimerRef.current = setTimeout(() => {
+      scrollTimerRef.current = null;
+      navigatePublicSection(id, "home", () => {});
     }, 100);
   };
 
@@ -97,7 +107,6 @@ export function LandingPageClient({
   const sifanContext = useMemo(
     () => ({
       page: "home" as const,
-      aboutHeadline: about?.headline || undefined,
       highlightsCount: highlights.length,
       featuredTitles: portfolios
         .slice(0, 3)
@@ -109,7 +118,7 @@ export function LandingPageClient({
         .map((s) => s.title)
         .filter((t): t is string => Boolean(t)),
     }),
-    [about?.headline, highlights.length, portfolios, totalGalleryCount, services],
+    [highlights.length, portfolios, totalGalleryCount, services],
   );
 
   return (
@@ -178,11 +187,7 @@ export function LandingPageClient({
             <ServicesSection services={services} focusRing={focusRing} />
           )}
 
-          <PublicFooter
-            contactHref={contactHref}
-            contactLabel={contactLabel}
-            focusRing={focusRing}
-          />
+          <PublicFooter focusRing={focusRing} />
         </div>
       </main>
     </div>

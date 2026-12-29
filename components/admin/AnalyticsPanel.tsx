@@ -44,7 +44,7 @@ export function AnalyticsPanel({
     const claps = analytics?.claps ?? {};
     const views = analytics?.views ?? {};
 
-    return [...portfolios]
+    return portfolios
       .map((item) => {
         const key = String(item.id);
         return {
@@ -63,7 +63,7 @@ export function AnalyticsPanel({
   const rankedServices = useMemo(() => {
     const clicks = analytics?.serviceClicks ?? {};
 
-    return [...services]
+    return services
       .map((service) => ({
         service,
         clicks: clicks[String(service.id)] ?? 0,
@@ -99,7 +99,7 @@ export function AnalyticsPanel({
   ];
 
   return (
-    <div className="animate-in fade-in slide-in-from-bottom-2 duration-300 space-y-4">
+    <div className="space-y-4">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
           <h1 className="type-heading font-heading font-semibold text-white tracking-tight leading-tight">

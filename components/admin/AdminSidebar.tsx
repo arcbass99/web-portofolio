@@ -67,7 +67,7 @@ export function AdminSidebar({
           {/* Center: Compact Segmented Navigation Tabs */}
           <nav
             aria-label="Navigasi admin"
-            className="flex items-center gap-1 overflow-x-auto lg:overflow-visible no-scrollbar px-2.5 py-2 -my-1.5 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]"
+            className="flex items-center gap-1 overflow-x-auto lg:overflow-visible px-2.5 py-2 -my-1.5 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]"
           >
             {menuItems.map((item) => {
               const isActive = activeTab === item.id;
@@ -131,6 +131,7 @@ export function AdminSidebar({
             <button
               type="button"
               onClick={onSignOut}
+              aria-label="Logout dari semua perangkat"
               className={`inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 type-body-sm font-medium text-white/70 transition hover:border-red-500/30 hover:bg-red-500/15 hover:text-red-300 cursor-pointer ${focusRing}`}
               title="Logout dari semua perangkat"
             >

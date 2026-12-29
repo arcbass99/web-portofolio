@@ -75,7 +75,7 @@ export function PortfolioSection({
     openDetail,
   } = useGalleryInteraction(initialClaps);
   const [canSlidePrev, setCanSlidePrev] = useState(false);
-  const [canSlideNext, setCanSlideNext] = useState(true);
+  const [canSlideNext, setCanSlideNext] = useState(portfolios.length > 0);
 
   const displayTotal = Math.max(totalCount, portfolios.length);
   const swiperRef = useRef<SwiperInstance | null>(null);

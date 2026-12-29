@@ -2,8 +2,10 @@
 
 import type { Dispatch, SetStateAction } from "react";
 import { Pencil, Plus, Trash2, ExternalLink } from "lucide-react";
+import { isProtocolUrl, isValidExternalUrl } from "../../lib/url";
 import type { SocialLink } from "../../types/content";
 import { GoogleCtaButton } from "../ui/GoogleCtaButton";
+import { ADMIN_INPUT_CLASS, ADMIN_LABEL_SPACED_CLASS } from "./adminStyles";
 
 type SocialsPanelProps = {
   editingSocialId: number | null;
@@ -35,7 +37,7 @@ export function SocialsPanel({
   onSaveSocial,
 }: SocialsPanelProps) {
   return (
-    <div className="animate-in fade-in slide-in-from-bottom-2 duration-300">
+    <div>
       <div className="mb-3">
         <h1 className="type-heading font-heading font-semibold text-white tracking-tight leading-tight">
           Media Sosial
@@ -64,12 +66,15 @@ export function SocialsPanel({
             </div>
           )}
 
-          <div className="grid grid-cols-1 md:grid-cols-[1fr_1.8fr_auto] gap-3 items-end">
+          <form
+            onSubmit={(event) => {
+              event.preventDefault();
+              onSaveSocial();
+            }}
+            className="grid grid-cols-1 md:grid-cols-[1fr_1.8fr_auto] gap-3 items-end"
+          >
             <div>
-              <label
-                htmlFor="socialTitle"
-                className="type-caption font-medium uppercase tracking-wider text-blue-400 mb-1.5 block font-body"
-              >
+              <label htmlFor="socialTitle" className={ADMIN_LABEL_SPACED_CLASS}>
                 Nama Media
               </label>
               <input
@@ -78,15 +83,12 @@ export function SocialsPanel({
                 onChange={(event) => setNewSocialTitle(event.target.value)}
                 disabled={saving}
                 placeholder="Ex: WhatsApp / Instagram"
-                className="w-full bg-[#0b0d0e] border border-white/15 text-white px-3 py-2 rounded-xl outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-400/20 type-body disabled:cursor-not-allowed disabled:opacity-60 transition-all"
+                className={ADMIN_INPUT_CLASS}
               />
             </div>
 
             <div>
-              <label
-                htmlFor="socialUrl"
-                className="type-caption font-medium uppercase tracking-wider text-blue-400 mb-1.5 block font-body"
-              >
+              <label htmlFor="socialUrl" className={ADMIN_LABEL_SPACED_CLASS}>
                 Link URL
               </label>
               <input
@@ -95,13 +97,13 @@ export function SocialsPanel({
                 onChange={(event) => setNewSocialUrl(event.target.value)}
                 disabled={saving}
                 placeholder="https://..."
-                className="w-full bg-[#0b0d0e] border border-white/15 text-white px-3 py-2 rounded-xl outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-400/20 type-body disabled:cursor-not-allowed disabled:opacity-60 transition-all"
+                className={ADMIN_INPUT_CLASS}
               />
             </div>
 
             <div className="flex items-center gap-2">
               <GoogleCtaButton
-                onClick={onSaveSocial}
+                type="submit"
                 disabled={saving}
                 variant="light"
                 focusRing={focusRing}
@@ -130,7 +132,7 @@ export function SocialsPanel({
                 </button>
               )}
             </div>
-          </div>
+          </form>
         </div>
 
         {/* Multi-column Compact Grid for Social Links */}
@@ -155,17 +157,21 @@ export function SocialsPanel({
                     <h4 className="font-heading font-semibold text-white type-body leading-snug truncate">
                       {social.title || "Untitled Link"}
                     </h4>
-                    {social.url && (
-                      <a
-                        href={social.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-white/30 hover:text-blue-300 transition-colors shrink-0"
-                        title="Buka link"
-                      >
-                        <ExternalLink size={11} />
-                      </a>
-                    )}
+                    {social.url && isValidExternalUrl(social.url) && (() => {
+                      const isProto = isProtocolUrl(social.url);
+                      return (
+                        <a
+                          href={social.url}
+                          target={isProto ? undefined : "_blank"}
+                          rel={isProto ? undefined : "noopener noreferrer"}
+                          aria-label={`Buka ${social.title || "link sosial"}`}
+                          className={`rounded-sm text-white/30 hover:text-blue-300 transition-colors shrink-0 ${focusRing}`}
+                          title="Buka link"
+                        >
+                          <ExternalLink size={11} />
+                        </a>
+                      );
+                    })()}
                   </div>
                   <p className="type-body-sm font-body text-white/50 truncate mt-0.5">
                     {social.url || "-"}

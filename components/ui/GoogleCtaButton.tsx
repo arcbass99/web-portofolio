@@ -2,7 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
-import { isExternalHref, isProtocolUrl } from "../../lib/url";
+import { isExternalHref, isProtocolUrl, sanitizeHref } from "../../lib/url";
 
 type GoogleCtaButtonProps = {
   children: React.ReactNode;
@@ -12,7 +12,7 @@ type GoogleCtaButtonProps = {
   type?: "button" | "submit" | "reset";
   onClick?: (e: React.MouseEvent) => void;
   className?: string;
-  variant?: "dark" | "light" | "glass";
+  variant?: "dark" | "light";
   size?: "sm" | "md";
   focusRing?: string;
   disabled?: boolean;
@@ -33,9 +33,10 @@ export function GoogleCtaButton({
   disabled = false,
   ariaLabel,
 }: GoogleCtaButtonProps) {
-  const isProtocolLink = isProtocolUrl(href);
+  const safeHref = href ? sanitizeHref(href) : undefined;
+  const isProtocolLink = isProtocolUrl(safeHref);
 
-  const isExternal = target === "_blank" || isExternalHref(href);
+  const isExternal = target === "_blank" || isExternalHref(safeHref);
 
   const finalRel =
     rel ||
@@ -99,15 +100,26 @@ export function GoogleCtaButton({
     </>
   );
 
+  const handleLinkClick = (e: React.MouseEvent) => {
+    if (disabled) {
+      e.preventDefault();
+      return;
+    }
+    onClick?.(e);
+  };
+
   // 1. Link to external URL
-  if (href && (isExternal || href.startsWith("#"))) {
+  if (safeHref && (isExternal || safeHref.startsWith("#"))) {
     return (
       <a
-        href={href}
+        href={safeHref}
         target={finalTarget}
         rel={finalRel}
+        onClick={handleLinkClick}
+        aria-disabled={disabled || undefined}
+        tabIndex={disabled ? -1 : undefined}
         aria-label={ariaLabel}
-        className={outerClasses}
+        className={`${outerClasses}${disabled ? " opacity-50 pointer-events-none" : ""}`}
       >
         {auraElements}
         <span className={contentClasses}>{children}</span>
@@ -116,9 +128,16 @@ export function GoogleCtaButton({
   }
 
   // 2. Link to internal Next.js route
-  if (href) {
+  if (safeHref) {
     return (
-      <Link href={href} aria-label={ariaLabel} className={outerClasses}>
+      <Link
+        href={safeHref}
+        onClick={handleLinkClick}
+        aria-disabled={disabled || undefined}
+        tabIndex={disabled ? -1 : undefined}
+        aria-label={ariaLabel}
+        className={`${outerClasses}${disabled ? " opacity-50 pointer-events-none" : ""}`}
+      >
         {auraElements}
         <span className={contentClasses}>{children}</span>
       </Link>

@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { Menu, ArrowUpRight } from "lucide-react";
 import { getPublicNavItems } from "../../lib/constants";
-import { smoothScrollToId, smoothScrollTo, smoothScrollToElement } from "../../lib/smoothScroll";
+import { navigatePublicSection, smoothScrollToElement } from "../../lib/smoothScroll";
 import { formatMediaUrl, isGoogleDriveMediaUrl } from "../../lib/media";
 import { GoogleCtaButton } from "../ui/GoogleCtaButton";
 
@@ -54,27 +54,13 @@ export function PublicNavbar({
       setShowPhoto(rect.top <= 80);
     };
 
+    handleScroll();
     window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, [bannerUrl, currentPage]);
 
   const scrollTo = (id: string) => {
-    if (currentPage === "galeri") {
-      if (id === "galeri") {
-        smoothScrollTo(0);
-      } else if (id === "home") {
-        router.push("/");
-      } else {
-        router.push(`/#${id}`);
-      }
-      return;
-    }
-
-    if (id === "home") {
-      smoothScrollTo(0);
-    } else {
-      smoothScrollToId(id);
-    }
+    navigatePublicSection(id, currentPage, (href) => router.push(href));
   };
 
   const profileImageUrl = bannerUrl ? formatMediaUrl(bannerUrl, 80) : "";

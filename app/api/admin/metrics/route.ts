@@ -31,6 +31,14 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: "Sesi tidak valid." }, { status: 401 });
   }
 
+  const allowedAdminEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase();
+  if (
+    allowedAdminEmail &&
+    data.user.email?.trim().toLowerCase() !== allowedAdminEmail
+  ) {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  }
+
   const analytics = await getAdminAnalytics();
   return NextResponse.json(analytics, {
     headers: { "Cache-Control": "no-store" },

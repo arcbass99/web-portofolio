@@ -69,18 +69,23 @@ export default function AdminLogin() {
     setLoading(true);
     setError("");
 
-    const { error: loginError } = await supabase.auth.signInWithPassword({
-      email: normalizedEmail,
-      password,
-    });
+    try {
+      const { error: loginError } = await supabase.auth.signInWithPassword({
+        email: normalizedEmail,
+        password,
+      });
 
-    if (loginError) {
-      setError("Email atau password salah.");
+      if (loginError) {
+        setError("Email atau password salah.");
+        setLoading(false);
+        return;
+      }
+
+      router.replace("/admin");
+    } catch {
+      setError("Terjadi kesalahan saat login. Silakan coba lagi.");
       setLoading(false);
-      return;
     }
-
-    router.replace("/admin");
   };
 
   if (checkingSession) {

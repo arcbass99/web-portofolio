@@ -17,7 +17,7 @@ export function clampScrollTarget(targetY: number, maxScrollY: number): number {
   return Math.max(0, Math.min(safeTarget, safeMax));
 }
 
-export function cancelSmoothScroll(): void {
+function cancelSmoothScroll(): void {
   if (activeRafId !== null) {
     cancelAnimationFrame(activeRafId);
     activeRafId = null;
@@ -137,4 +137,23 @@ export function smoothScrollToElement(
 
   const targetY = element.getBoundingClientRect().top + window.scrollY;
   smoothScrollTo(targetY, duration);
+}
+
+export function navigatePublicSection(
+  id: string,
+  currentPage: "home" | "galeri",
+  push: (href: string) => void,
+): void {
+  if (currentPage === "galeri") {
+    if (id === "galeri") {
+      smoothScrollTo(0);
+    } else if (id === "home") {
+      push("/");
+    } else {
+      push(`/#${id}`);
+    }
+    return;
+  }
+
+  smoothScrollToId(id);
 }

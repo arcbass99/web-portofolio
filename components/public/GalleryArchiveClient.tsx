@@ -5,7 +5,6 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { ArrowLeft, Film, Image as ImageIcon, Layers, Search, X } from "lucide-react";
 import { PUBLIC_FOCUS_RING } from "../../lib/constants";
-import { resolvePrimaryContact } from "../../lib/contact";
 import {
   extractUniqueTags,
   filterGalleryItems,
@@ -13,8 +12,8 @@ import {
 } from "../../lib/gallery";
 import { useGalleryInteraction, useMediaProtection } from "../../lib/hooks";
 import { notifySifan, trackOncePerSession } from "../../lib/metrics-client";
-import { smoothScrollTo } from "../../lib/smoothScroll";
-import type { PortfolioItem, SocialLink } from "../../types/content";
+import { navigatePublicSection } from "../../lib/smoothScroll";
+import type { PortfolioItem } from "../../types/content";
 import { AmbientAuroraOrb } from "../ui/AmbientAuroraOrb";
 import { GalleryCard } from "./GalleryCard";
 import { GalleryDetailModal } from "./GalleryDetailModal";
@@ -32,7 +31,6 @@ const CloudCompanion = dynamic(
 type GalleryArchiveClientProps = {
   items: PortfolioItem[];
   bannerUrl: string;
-  socials: SocialLink[];
   highlightsCount: number;
   servicesCount: number;
   initialClaps: Record<string, number>;
@@ -44,7 +42,6 @@ const PAGE_BATCH_SIZE = 12;
 export function GalleryArchiveClient({
   items,
   bannerUrl,
-  socials,
   highlightsCount,
   servicesCount,
   initialClaps,
@@ -110,19 +107,8 @@ export function GalleryArchiveClient({
 
   const handleMenuNavigate = (id: string) => {
     setIsMenuOpen(false);
-    if (id === "galeri") {
-      smoothScrollTo(0);
-    } else if (id === "home") {
-      router.push("/");
-    } else {
-      router.push(`/#${id}`);
-    }
+    navigatePublicSection(id, "galeri", (href) => router.push(href));
   };
-
-  const { href: contactHref, label: contactLabel } = resolvePrimaryContact(
-    socials,
-    "/",
-  );
 
   const featuredTitles = useMemo(
     () =>
@@ -179,7 +165,7 @@ export function GalleryArchiveClient({
           </div>
         )}
 
-        <section className="relative pt-24 pb-12 md:pt-28 md:pb-16 px-6 lg:px-12 max-w-6xl mx-auto">
+        <section className="relative pt-[calc(4.25rem+env(safe-area-inset-top))] sm:pt-[4.75rem] md:pt-20 pb-12 md:pb-16 px-6 lg:px-12 max-w-6xl mx-auto">
           <AmbientAuroraOrb
             variant="blue"
             size="md"
@@ -429,11 +415,7 @@ export function GalleryArchiveClient({
         </section>
       </main>
 
-      <PublicFooter
-        contactHref={contactHref}
-        contactLabel={contactLabel}
-        focusRing={focusRing}
-      />
+      <PublicFooter focusRing={focusRing} />
 
       <GalleryDetailModal
         item={selectedItem}
